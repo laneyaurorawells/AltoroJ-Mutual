@@ -107,8 +107,9 @@ for filename, selected in [
 PY
 ```
 
-![AltoroJ Application Mapping](./images/Altoro Mutual Application Mapping.drawio.png)
 
+#### Altoroj Application Modules
+![AltoroJ Application Mapping](./images/Altoro_Mutual_Application_Mapping.drawio.png)
 
 ## Enumeration & Fuzzing
 
