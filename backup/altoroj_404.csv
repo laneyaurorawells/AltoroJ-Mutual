@@ -1,9 +1,5 @@
 ID,Source,Req. Timestamp,Method,URL,Code,Reason,RTT,Size Resp. Body,Highest Alert,Note,Tags
-49114,Proxy,Mon Nov 02 10:38:57 EST 2026,GET,https://demo.testfire.net/my%20documents/JohnSmith/Bank%20Site%20Documents/grouplife.htm,404,Not Found,166,6817,,false,"Form, Comment"
-52417,Proxy,Mon Nov 02 10:50:03 EST 2026,GET,https://demo.testfire.net/admin/x,404,Not Found,380,6817,,false,"Form, Comment"
-53279,Proxy,Mon Nov 02 10:53:44 EST 2026,GET,https://demo.testfire.net/Documents/JohnSmith/VoluteeringInformation.pdf,404,Not Found,140,6817,,false,"Form, Comment"
-54830,Manual,Mon Nov 02 10:55:49 EST 2026,GET,https://demo.testfire.net/Documents/,404,Not Found,396,6821,Informational,false,"Form, SetCookie, Comment"
-54831,Manual,Mon Nov 02 10:55:49 EST 2026,GET,https://demo.testfire.net/Documents/JohnSmith/,404,Not Found,93,6821,Informational,false,"Form, SetCookie, Comment"
-54834,Manual,Mon Nov 02 10:55:50 EST 2026,GET,https://demo.testfire.net/my%20documents/,404,Not Found,124,6821,Informational,false,"Form, SetCookie, Comment"
-54835,Manual,Mon Nov 02 10:55:50 EST 2026,GET,https://demo.testfire.net/my%20documents/JohnSmith/,404,Not Found,170,6821,Informational,false,"Form, SetCookie, Comment"
-54836,Manual,Mon Nov 02 10:55:50 EST 2026,GET,https://demo.testfire.net/my%20documents/JohnSmith/Bank%20Site%20Documents/,404,Not Found,119,6821,Informational,false,"Form, SetCookie, Comment"
+177,Proxy,Fri Nov 13 12:46:28 EST 2026,GET,http://demo.testfire.net:8080/bank/x,404,Not Found,124,6918,Medium,false,"Comment, Form"
+218,Proxy,Fri Nov 13 12:46:55 EST 2026,GET,http://demo.testfire.net:8080/cgi.exe,404,Not Found,74,6918,Medium,false,"Comment, Form"
+313,Proxy,Fri Nov 13 12:51:46 EST 2026,GET,http://demo.testfire.net/admin/x,404,Not Found,118,6817,Medium,false,"Form, Comment"
+373,Proxy,Fri Nov 13 12:54:22 EST 2026,GET,http://demo.testfire.net/cgi.exe,404,Not Found,67,6817,Medium,false,"Comment, Form"

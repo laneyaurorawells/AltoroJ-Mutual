@@ -1,0 +1,17 @@
+Method,Host,Path,Code,Reason,URL
+GET,demo.testfire.net:8080,//index.jsp,200,OK,http://demo.testfire.net:8080//index.jsp
+GET,demo.testfire.net:8080,//subscribe.jsp,200,OK,http://demo.testfire.net:8080//subscribe.jsp
+GET,demo.testfire.net:8080,//survey_questions.jsp,200,OK,http://demo.testfire.net:8080//survey_questions.jsp
+GET,demo.testfire.net:8080,/admin/,302,Found,http://demo.testfire.net:8080/admin/
+GET,demo.testfire.net:8080,/bank/,302,Found,http://demo.testfire.net:8080/bank/
+GET,demo.testfire.net:8080,/con/,200,OK,http://demo.testfire.net:8080/con/
+GET,demo.testfire.net:8080,/doLogin,302,Found,http://demo.testfire.net:8080/doLogin
+GET,demo.testfire.net:8080,/feedback.jsp,200,OK,http://demo.testfire.net:8080/feedback.jsp
+GET,demo.testfire.net:8080,/search.jsp,200,OK,http://demo.testfire.net:8080/search.jsp
+GET,demo.testfire.net:8080,/search.jsp,200,OK,http://demo.testfire.net:8080/search.jsp
+GET,demo.testfire.net:8080,/search.jsp,200,OK,http://demo.testfire.net:8080/search.jsp
+GET,demo.testfire.net:8080,/status_check.jsp,200,OK,http://demo.testfire.net:8080/status_check.jsp
+GET,demo.testfire.net:8080,/survey_questions.jsp,200,OK,http://demo.testfire.net:8080/survey_questions.jsp
+GET,demo.testfire.net:8080,/swagger/index.html,200,OK,http://demo.testfire.net:8080/swagger/index.html
+GET,demo.testfire.net:8080,/swagger/swagger-ui-bundle.js,200,OK,http://demo.testfire.net:8080/swagger/swagger-ui-bundle.js
+GET,demo.testfire.net:8080,/swagger/swagger-ui-standalone-preset.js,200,OK,http://demo.testfire.net:8080/swagger/swagger-ui-standalone-preset.js

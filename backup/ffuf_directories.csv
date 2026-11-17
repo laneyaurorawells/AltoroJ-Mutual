@@ -1,0 +1,12 @@
+FUZZ,url,redirectlocation,position,status_code,content_length,content_words,content_lines,content_type,duration,resultfile,Ffufhash
+admin,http://demo.testfire.net:8080/admin,/login.jsp,528,302,0,1,1,,88.500875ms,,98a8e210
+aux,http://demo.testfire.net:8080/aux,,771,200,0,1,1,,579.56725ms,,98a8e303
+bank,http://demo.testfire.net:8080/bank,/login.jsp,813,302,0,1,1,,104.133125ms,,98a8e32d
+com1,http://demo.testfire.net:8080/com1,,1167,200,0,1,1,,571.813ms,,98a8e48f
+com2,http://demo.testfire.net:8080/com2,,1168,200,0,1,1,,576.31025ms,,98a8e490
+com3,http://demo.testfire.net:8080/com3,,1169,200,0,1,1,,123.20025ms,,98a8e491
+com4,http://demo.testfire.net:8080/com4,,1170,200,0,1,1,,119.211292ms,,98a8e492
+con,http://demo.testfire.net:8080/con,,1214,200,0,1,1,,104.074291ms,,98a8e4be
+images,http://demo.testfire.net:8080/images,/images/,2183,302,0,1,1,,110.90125ms,,98a8e887
+prn,http://demo.testfire.net:8080/prn,,3293,200,0,1,1,,90.848584ms,,98a8ecdd
+util,http://demo.testfire.net:8080/util,/util/,4376,302,0,1,1,,97.782875ms,,98a8e1118

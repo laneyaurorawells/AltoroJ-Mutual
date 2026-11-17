@@ -1,7 +1,8 @@
 ID,Source,Req. Timestamp,Method,URL,Code,Reason,RTT,Size Resp. Body,Highest Alert,Note,Tags
-48683,Proxy,Mon Nov 02 09:48:09 EST 2026,POST,https://demo.testfire.net/doLogin,302,Found,385,0,Low,false,SetCookie
-48691,Proxy,Mon Nov 02 09:48:35 EST 2026,POST,https://demo.testfire.net/bank/ccApply,200,OK,120,5942,Informational,false,"Form, Password, Comment"
-48695,Proxy,Mon Nov 02 09:48:59 EST 2026,POST,https://demo.testfire.net/bank/showTransactions,200,OK,558,9051,Informational,false,"Form, Script, Comment"
-48701,Proxy,Mon Nov 02 09:49:24 EST 2026,POST,https://demo.testfire.net/bank/doTransfer,200,OK,128,7349,Informational,false,"Form, Script, Comment"
-48738,Proxy,Mon Nov 02 09:51:20 EST 2026,POST,https://demo.testfire.net/sendFeedback,200,OK,491,7031,,false,"Form, Comment"
-52693,Proxy,Mon Nov 02 10:51:19 EST 2026,POST,https://demo.testfire.net/admin/admin.jsp,200,OK,424,35412,Informational,false,"Form, Password, Script, Comment"
+158,Proxy,Fri Nov 13 12:46:28 EST 2026,POST,http://demo.testfire.net:8080/doLogin,302,Found,133,0,Low,false,SetCookie
+244,Proxy,Fri Nov 13 12:47:29 EST 2026,POST,http://demo.testfire.net:8080/doLogin,500,Internal Server Error,136,0,Low,false,
+292,Proxy,Fri Nov 13 12:48:38 EST 2026,POST,http://demo.testfire.net/doLogin,302,Found,80,0,Low,false,SetCookie
+299,Proxy,Fri Nov 13 12:49:17 EST 2026,POST,http://demo.testfire.net/bank/showTransactions,200,OK,179,9051,Medium,false,"Comment, Form, Script"
+302,Proxy,Fri Nov 13 12:50:09 EST 2026,POST,http://demo.testfire.net/bank/doTransfer,200,OK,75,7352,Medium,false,"Form, Script, Comment"
+330,Proxy,Fri Nov 13 12:52:53 EST 2026,POST,http://demo.testfire.net/sendFeedback,200,OK,114,7027,Medium,false,"Form, Comment"
+386,Proxy,Fri Nov 13 12:54:56 EST 2026,POST,http://demo.testfire.net/doSubscribe,200,OK,127,8415,Medium,false,"Form, Script, Comment"
