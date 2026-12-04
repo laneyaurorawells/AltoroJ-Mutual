@@ -1,0 +1,40 @@
+﻿Endpoint,Method,Parameter,Location,Data Type,Required,Source,Evidence,Notes
+/api/account,GET,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/account/{accountNo},GET,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/account/{accountNo},GET,accountNo,Path,string,Yes,swagger_properties.json,Swagger parameter,
+/api/account/{accountNo}/transactions,GET,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/account/{accountNo}/transactions,GET,accountNo,Path,string,Yes,swagger_properties.json,Swagger parameter,
+/api/account/{accountNo}/transactions,POST,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/account/{accountNo}/transactions,POST,endDate,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/account/{accountNo}/transactions,POST,startDate,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/account/{accountNo}/transactions,POST,accountNo,Path,string,Yes,swagger_properties.json,Swagger parameter,
+/api/admin/addUser,POST,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/admin/addUser,POST,firstname,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/admin/addUser,POST,lastname,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/admin/addUser,POST,password1,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/admin/addUser,POST,password2,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/admin/addUser,POST,username,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/admin/changePassword,POST,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/admin/changePassword,POST,password1,JSON Body,string,Unknown,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/admin/changePassword,POST,password2,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/admin/changePassword,POST,username,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/feedback/submit,POST,email,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/feedback/submit,POST,message,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/feedback/submit,POST,name,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/feedback/submit,POST,subject,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/feedback/{feedbackId},GET,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/feedback/{feedbackId},GET,feedbackId,Path,string,Yes,swagger_properties.json,Swagger parameter,
+/api/login,GET,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/login,POST,password,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/login,POST,username,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/transfer,POST,Authorization,Header,string,Yes,swagger_properties.json,Swagger parameter,
+/api/transfer,POST,fromAccount,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/transfer,POST,toAccount,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/api/transfer,POST,transferAmount,JSON Body,string,Yes,swagger_properties.json,Swagger schema,Field required only if explicitly declared
+/bank/customize.jsp,GET,content,Query,Unknown,Unknown,altoroj_active.csv,HTTP 200,Observed value present; type and required status not inferred
+/bank/customize.jsp,GET,lang,Query,Unknown,Unknown,altoroj_active.csv,HTTP 200,Observed value present; type and required status not inferred
+/bank/queryxpath.jsp,GET,content,Query,Unknown,Unknown,altoroj_active.csv,HTTP 200,Observed value present; type and required status not inferred
+/bank/queryxpath.jsp,GET,query,Query,Unknown,Unknown,altoroj_active.csv,HTTP 200,Observed value present; type and required status not inferred
+/bank/showAccount,GET,listAccounts,Query,Unknown,Unknown,altoroj_active.csv,HTTP 200,Observed value present; type and required status not inferred
+/index.jsp,GET,content,Query,Unknown,Unknown,altoroj_active.csv,HTTP 200,Observed value present; type and required status not inferred
+/util/serverStatusCheckService.jsp,GET,HostName,Query,Unknown,Unknown,phase3_directory_fuzzing.csv,HTTP 200,Observed value present; type and required status not inferred

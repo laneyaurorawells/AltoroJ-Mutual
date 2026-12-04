@@ -1,0 +1,119 @@
+﻿Endpoint,Method,Source,Reason
+/,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/,GET,altoroj_active.csv,No parameters identified from available sources
+/Privacypolicy.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/Privacypolicy.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/admin/admin.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/admin/admin.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/admin/clients.xls,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/admin/clients.xls,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/api/logout,GET,swagger_properties.json,Swagger operation has no explicit parameter definitions
+/bank/apply.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/apply.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/bank/ccApply,POST,html_endpoints_checked.csv,No parameters identified from available sources
+/bank/ccApply,POST,html_endpoints_checked.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/bank/customize.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/customize.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/customize.jsp,POST,html_endpoints_checked.csv,No parameters identified from available sources
+/bank/customize.jsp,POST,html_endpoints_checked.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/bank/doTransfer,POST,altoroj_active.csv,No parameters identified from available sources
+/bank/doTransfer,POST,altoroj_active.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/bank/doTransfer,POST,html_endpoints_checked.csv,No parameters identified from available sources
+/bank/doTransfer,POST,html_endpoints_checked.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/bank/main.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/main.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/bank/main.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/main.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/bank/queryxpath.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/queryxpath.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/showAccount,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/showTransactions,POST,altoroj_active.csv,No parameters identified from available sources
+/bank/showTransactions,POST,altoroj_active.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/bank/showTransactions,POST,html_endpoints_checked.csv,No parameters identified from available sources
+/bank/showTransactions,POST,html_endpoints_checked.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/bank/transaction.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/transaction.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/bank/transaction.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/transaction.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/bank/transfer.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/transfer.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/bank/transfer.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/bank/transfer.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/cgi.exe,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/cgi.exe,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/default.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/default.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/disclaimer.htm,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/disclaimer.htm,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/doLogin,POST,altoroj_active.csv,No parameters identified from available sources
+/doLogin,POST,altoroj_active.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/doLogin,POST,html_endpoints_checked.csv,No parameters identified from available sources
+/doLogin,POST,html_endpoints_checked.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/doSubscribe,POST,altoroj_active.csv,No parameters identified from available sources
+/doSubscribe,POST,altoroj_active.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/doSubscribe,POST,html_endpoints_checked.csv,No parameters identified from available sources
+/doSubscribe,POST,html_endpoints_checked.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/feedback.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/feedback.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/feedback.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/feedback.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/high_yield_investments.htm,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/high_yield_investments.htm,GET,altoroj_active.csv,No parameters identified from available sources
+/high_yield_investments.htm,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/high_yield_investments.htm,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/index.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/index.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/inside_points_of_interest.htm,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/inside_points_of_interest.htm,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/login.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/login.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/login.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/login.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/logout.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/logout.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/logout.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/logout.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/my documents/JohnSmith/Bank Site Documents/grouplife.htm,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/my documents/JohnSmith/Bank Site Documents/grouplife.htm,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/pr/communityannualreport.pdf,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/pr/communityannualreport.pdf,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/retirement.htm,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/retirement.htm,GET,altoroj_active.csv,No parameters identified from available sources
+/retirement.htm,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/retirement.htm,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/search.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/search.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/sendFeedback,POST,altoroj_active.csv,No parameters identified from available sources
+/sendFeedback,POST,altoroj_active.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/sendFeedback,POST,html_endpoints_checked.csv,No parameters identified from available sources
+/sendFeedback,POST,html_endpoints_checked.csv,Request body unavailable in URL-only CSV; inspect raw request / HTML form
+/status_check.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/status_check.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/status_check.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/status_check.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/style.css,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/style.css,GET,altoroj_active.csv,No parameters identified from available sources
+/subscribe.jsp,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/subscribe.jsp,GET,altoroj_active.csv,No parameters identified from available sources
+/subscribe.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/subscribe.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/survey_questions.jsp,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/survey_questions.jsp,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/swagger/index.html,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/index.html,GET,altoroj_active.csv,No parameters identified from available sources
+/swagger/index.html,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/index.html,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/swagger/properties.json,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/properties.json,GET,altoroj_active.csv,No parameters identified from available sources
+/swagger/properties.json,GET,phase3_directory_fuzzing.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/properties.json,GET,phase3_directory_fuzzing.csv,No parameters identified from available sources
+/swagger/swagger-ui-bundle.js,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/swagger-ui-bundle.js,GET,altoroj_active.csv,No parameters identified from available sources
+/swagger/swagger-ui-bundle.js,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/swagger-ui-bundle.js,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/swagger/swagger-ui-standalone-preset.js,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/swagger-ui-standalone-preset.js,GET,altoroj_active.csv,No parameters identified from available sources
+/swagger/swagger-ui-standalone-preset.js,GET,html_endpoints_checked.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/swagger-ui-standalone-preset.js,GET,html_endpoints_checked.csv,No parameters identified from available sources
+/swagger/swagger-ui.css,GET,altoroj_active.csv,"No URL parameters observed; inspect HTML forms, headers and other requests"
+/swagger/swagger-ui.css,GET,altoroj_active.csv,No parameters identified from available sources

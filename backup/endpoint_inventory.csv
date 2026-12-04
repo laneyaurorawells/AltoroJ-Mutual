@@ -1,0 +1,54 @@
+﻿Endpoint,Method,HTTP Status Codes,Discovery Sources,Swagger Documented,Verification Status
+/,GET,200,altoroj_active.csv,No,Observed - HTTP 2xx/3xx
+/Privacypolicy.jsp,GET,Not Found,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/admin/admin.jsp,GET,200,altoroj_active.csv,No,Observed - HTTP 2xx/3xx
+/admin/clients.xls,GET,Not Found,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/api/account,GET,,swagger_properties.json,Yes,Documented - Swagger
+/api/account/{accountNo},GET,,swagger_properties.json,Yes,Documented - Swagger
+/api/account/{accountNo}/transactions,GET,,swagger_properties.json,Yes,Documented - Swagger
+/api/account/{accountNo}/transactions,POST,,swagger_properties.json,Yes,Documented - Swagger
+/api/admin/addUser,POST,,swagger_properties.json,Yes,Documented - Swagger
+/api/admin/changePassword,POST,,swagger_properties.json,Yes,Documented - Swagger
+/api/feedback/submit,POST,,swagger_properties.json,Yes,Documented - Swagger
+/api/feedback/{feedbackId},GET,,swagger_properties.json,Yes,Documented - Swagger
+/api/login,GET,,swagger_properties.json,Yes,Documented - Swagger
+/api/login,POST,,swagger_properties.json,Yes,Documented - Swagger
+/api/logout,GET,,swagger_properties.json,Yes,Documented - Swagger
+/api/transfer,POST,,swagger_properties.json,Yes,Documented - Swagger
+/bank/apply.jsp,GET,Confirmed,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/bank/ccApply,POST,Confirmed - invalid password,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/bank/customize.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/bank/customize.jsp,POST,Already in Burp,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/bank/doTransfer,POST,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/bank/main.jsp,GET,200; 302; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/bank/queryxpath.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/bank/showAccount,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/bank/showTransactions,POST,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/bank/transaction.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/bank/transfer.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/cgi.exe,GET,Not Found,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/default.jsp,GET,Not Found,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/disclaimer.htm,GET,Already in Burp,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/doLogin,POST,302; 500; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/doSubscribe,POST,200; Confirmed,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/feedback.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/high_yield_investments.htm,GET,200; Confirmed,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/index.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/inside_points_of_interest.htm,GET,Not Found,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/login.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/logout.jsp,GET,302; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/my documents/JohnSmith/Bank Site Documents/grouplife.htm,GET,Not Found,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/pr/communityannualreport.pdf,GET,Confirmed,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/retirement.htm,GET,200; Confirmed,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/search.jsp,GET,Already in Burp,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/sendFeedback,POST,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/status_check.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/style.css,GET,200,altoroj_active.csv,No,Observed - HTTP 2xx/3xx
+/subscribe.jsp,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/survey_questions.jsp,GET,Already in Burp,html_endpoints_checked.csv,No,Unconfirmed - Review Required
+/swagger/index.html,GET,200; Already in Burp,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/swagger/properties.json,GET,200,altoroj_active.csv; phase3_directory_fuzzing.csv,No,Observed - HTTP 2xx/3xx
+/swagger/swagger-ui-bundle.js,GET,200; Confirmed,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/swagger/swagger-ui-standalone-preset.js,GET,200; Confirmed,altoroj_active.csv; html_endpoints_checked.csv,No,Observed - HTTP 2xx/3xx
+/swagger/swagger-ui.css,GET,200,altoroj_active.csv,No,Observed - HTTP 2xx/3xx
+/util/serverStatusCheckService.jsp,GET,200,phase3_directory_fuzzing.csv,No,Observed - HTTP 2xx/3xx

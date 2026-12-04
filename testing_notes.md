@@ -502,7 +502,7 @@ print(f"Unique requests: {len(seen)}")
 PY
 ```
 
-#### <li>separate active records and 404 records into altoroj_active.csv and altoroj_404.csv</li>
+#### <li>separate active records and 404 records into <span style="color: green;"><b>altoroj_active.csv and altoroj_404.csv</b></span></li>
 
 ```
 python3 - <<'PY'
@@ -564,11 +564,21 @@ PY
 | 3 | Administrator | Can access authorized administrative functions |
 
 
+#### <li>Testing Accounts Provided by Altoroj</li>
+| Username | Password | Description |
+|---------|-----------|-------------|
+|jsmith | demo1234 | Normal User |
+|admin | admin | Admin User |
+|sspeed | demo1234 |Normal User |
+|tuser | tuser |Normal User |
+
+
 #### <li>Group API endpoints by Modules and save the results in altoroj_by_modules.csv </li>
 
 
 </ol>
 
+<!-- results are saved in altoroj_active.csv   -->
 
 ---
 
@@ -576,17 +586,31 @@ PY
 
 <ol type="A">
 
-#### <li>Authenticated Crawling - Perform ZAP Spider and AJAX Spider on Altoro Mutual using the configured Context and admin user.</li>
+#### <li> Directory & File Enumeration / Fuzzing</li>
 
-#### <li>Run ZAP Forced Browse Site to discover additional directories, files, and endpoints.</li>
+| Method | Tool | Purpose |
+|---|---|---|
+| Crawling / Spidering | ZAP, Burp Suite | Discover accessible pages, links, and endpoints |
+| Forced Browsing | OWASP ZAP | Discover hidden directories and files using wordlists |
+| HTML / JavaScript Analysis | Manual | Identify additional endpoints and APIs from source code |
 
-#### <li>JavaScript Discovery - Burp Suite</li>
+<ol type="1">
 
-Used Burp Suite's Find Scripts functionality to identify JavaScript code embedded in HTML/JSP responses.
+##### <li> Authenticated Crawling - Perform ZAP Spider and AJAX Spider on Altoroj Mutual using the configured Context and admin user. </li>
+
+##### <li> Run ZAP Forced Browse Site to discover additional directories, files, and endpoints.</li>
+Do 2.E, 2.F, 2.G, 2.H again and save results in <span style="color: green;"><b>altoroj_active.csv and altoroj_404.csv</b></span>
+
+##### <li>Analyze JavaSCript & HTML</li>
+
+<ol type="i">
+
+<li> JavaScript Discovery - Burp Suite </li>
+    Used Burp Suite's Find Scripts functionality to identify JavaScript code embedded in HTML/JSP responses.
 
 ![alt text](./images/image.png)
 
-#### <li>Analyze Javascript using LinkFinder</li>
+<li> Analyze Javascript using LinkFinder and save the results in <span style="color: green;"><b>phase3_directory_fuzzing.csv</b></span></li>
 
 ```
 (.venv) shanshan@Shans-MacBook-Pro LinkFinder % python linkfinder.py -i 'altoroj_mutual/JS_scripts_found_by_burp' -o cli
@@ -594,14 +618,15 @@ util/serverStatusCheckService.jsp?HostName=
 properties.json
 ```
 
-#### <li>Analyze HTML to enumerate Endpoints, run extract_endpoints.py </li>
-1. Export Burp Site Map
-2. Decode HTTP Responses
-3. Parse HTML
-4. Extract and Deduplicate Endpoints
-5. Compare with Burp Site Map
-6. Validate Candidate Endpoints
-
+<li> Analyze HTML to enumerate Endpoints, run extract_endpoints.py </li>
+<ol type="a">
+    <li> Export Burp Site Map</li>
+    <li> Decode HTTP Responses</li>
+    <li> Parse HTML</li>
+    <li> Extract and Deduplicate Endpoints</li>
+    <li> Compare with Burp Site Map</li>
+    <li> Validate Candidate Endpoints, Save results in <span style="color: green;"><b>backup/html_endpoints_checked.csv</b></span></li>
+</ol>
 Burp Crawling → Export XML → Base64 Decode → BeautifulSoup HTML Parsing → Endpoint Extraction → Deduplication → Compare with Burp → Endpoint Validation → Fuzzing
 
 ```
@@ -616,13 +641,477 @@ Saved results to html_endpoints.csv
 (.venv) shanshan@Mac altoroj-mutual % cat html_endpoints.csv| wc -l
 36
 ```
+
+</ol>
+</ol>
+
+<!--  -->
+
+#### <li> Endpoint Enumeration & Fuzzing</li>
+<ol type="1">
+
+##### <li>Directory Fuzzing & Enumeration</li>
+![alt text](./images/directory_fuzzing.png)
+
+##### <li>Root Directory Fuzzing & Enumeration</li>
+![alt text](./images/root_directory_fuzzing.png)
+
+##### <li>Endpoint Naming & Extension Enumeration</li>
+Review observed endpoint naming patterns and perform limited
+extension-based enumeration where applicable.
+
+| Group	| Examples	| Strategy|
+|---|---|---|
+|JSP Pages	| /bank/transfer.jsp, /bank/customize.jsp	| JSP extension fuzzing |
+| Java Servlets	| /bank/showAccount, /bank/doTransfer	| Verb + Noun combinations |
+| Admin Endpoints |	/admin/admin.jsp |	Admin-related names |
+| API Endpoints	| Swagger documented paths	| API naming conventions |
+
+|Candidate JSP pages|
+|---|
+|/bank/checking.jsp|
+|/bank/savingsAccount.jsp|
+|/bank/checkingAccount.jsp|
+|/bank/accountDetails.jsp|
+|/bank/accountSummary.jsp|
+|/bank/accountHistory.jsp|
+|/bank/balance.jsp|
+|/bank/statement.jsp|
+|/bank/statements.jsp|
+|/bank/transactionHistory.jsp|
+|/bank/transferHistory.jsp|
+|/bank/fundsTransfer.jsp|
+|/bank/payment.jsp|
+|/bank/payments.jsp|
+|/bank/billPay.jsp|
+|/bank/creditCard.jsp|
+|/bank/creditCards.jsp|
+|/bank/loan.jsp|
+|/bank/loans.jsp|
+|/bank/investment.jsp|
+|/bank/investments.jsp|
+|/bank/portfolio.jsp|
+|/bank/preferences.jsp|
+|/bank/security.jsp|
+|/bank/userProfile.jsp|
+Used Burp Intruder to fuzz the endpoints using the custom wordlist above. No additional endpoints were discovered.
+
+|Candidate Java Servlets|
+|---|
+|showProfile|
+|showBalance|
+|showSavingsAccount|
+|showTransfers|
+|getAccount|
+|getTransactions|
+|doPayment|
+|updateProfile|
+|showAccountDetails|
+|showAccountSummary|
+|showAccountHistory|
+|showTransactionHistory|
+|showTransferHistory|
+|showStatements|
+|showPayments|
+|showCreditCards|
+|showLoans|
+|showInvestment|
+|showPortfolio|
+|getAccountBalance|
+|getAccountDetails|
+|getAccountHistory|
+|getTransactionDetails|
+|getTransferDetails|
+|getStatements|
+|getProfile|
+|doTransferFunds|
+|doBillPayment|
+|doDeposit|
+|doWithdrawal|
+|updateAccount|
+|updatePassword|
+|updatePreferences|
+|changePassword|
+|downloadStatement|
+
+Used Burp Intruder to fuzz the endpoints using the custom wordlist above. No additional endpoints were discovered.
+
+|Candidate Admin Endpoints|
+|---|
+|/admin/users.jsp|
+|/admin/user.jsp|
+|/admin/userManagement.jsp|
+|/admin/manageUsers.jsp|
+|/admin/addUser.jsp|
+|/admin/editUser.jsp|
+|/admin/deleteUser.jsp|
+|/admin/userDetails.jsp|
+|/admin/roles.jsp|
+|/admin/permissions.jsp|
+|/admin/accessControl.jsp|
+|/admin/settings.jsp|
+|/admin/config.jsp|
+|/admin/configuration.jsp|
+|/admin/system.jsp|
+|/admin/dashboard.jsp|
+|/admin/reports.jsp|
+|/admin/audit.jsp|
+|/admin/auditLogs.jsp|
+|/admin/logs.jsp|
+|/admin/activity.jsp|
+|/admin/sessions.jsp|
+|/admin/security.jsp|
+|/admin/accounts.jsp|
+|/admin/manageAccounts.jsp|
+|/admin/transactions.jsp|
+|/admin/manageTransactions.jsp|
+|/admin/approvals.jsp|
+|/admin/maintenance.jsp|
+|/admin/backup.jsp|
+
+
+|Candidate Swagger Docs Endpoints|
+|---|
+All endpoints documented in the Swagger specification were verified, with one exception:
+
+**GET /api/feedback/{feedbackId}** — Feedback submission returned HTTP 200 OK without a feedback ID. Therefore, the feedback retrieval endpoint could not be fully verified due to the lack of a valid feedback ID.
+
+##### <li>Endpoint Discovery & Verification</li>
+<ol type="i">
+    <li> Consolidate all endpoints discovered through crawling,
+    fuzzing, JavaScript analysis, HTML parsing, and Swagger documentation. </li>
+    <li> Deduplicate endpoints and HTTP methods. </li>
+    <li> Validate discovered endpoints using Burp Repeater. </li>
+    <li> Record HTTP status codes, responses, and authentication requirements. </li>
+    <li> Classify endpoints as Confirmed, Not Found, or Unverified. </li>
+</ol>
+
+</ol>
+
+
+#### <li> Parameter Enumeration & Fuzzing</li>
+<ol type="1">
+<li>Parameter Discovery & Inventory</li>
+Review all endpoints identified in the previous steps, extract their parameters, and save the results to parameter_inventory.csv
+
+```
+python3 extract_parameters.py \  
+  backup/altoroj_active.csv \
+  backup/phase3_directory_fuzzing.csv \
+  backup/html_endpoints_checked.csv \
+  --swagger backup/swagger_properties.json
+```
+
+<li>Hidden Parameter Discovery</li>
+<ol type="i">
+<li>Dynamic Pages</li>
+<li>High-Risk Business Functions</li>
+<li>POST Form Endpoints</li>
+<li>REST APIs</li>
+</ol>
+
+|Priority	| Endpoint Type|	Example Endpoints |
+|---|---|---|
+|P1 — High	| Sensitive Operations & High-Risk Functions | /bank/doTransfer、/doLogin、/api/admin/addUser、/util/serverStatusCheckService.jsp |
+|P2 — Medium| Business Data Queries	| /bank/showAccount、/bank/showTransactions、/bank/queryxpath.jsp |
+|P3 — Low	| General Dynamic Pages	| /index.jsp、/bank/customize.jsp |
+
+| Endpoints | Param Miner Results| 
+|---|---|
+| /altoromutual/bank/doTransfer | Not Found |
+| /altoromutual/bank/showAccount | Not Found | 
+
+Do parameter fuzzing using command ffuf, no additional parameter identified
+```
+ffuf -u 'http://127.0.0.1:8082/altoromutual/bank/showAccount?listAccounts=FUZZ' \
+-w ~/workspace/SecLists/Discovery/Web-Content/burp-parameter-names.txt -b 'JSESSIONID=89D56D1E175A201D10CC0DFB3F2F6E1A' -mc all -t 5
+```
+
+<li>Parameter Presence Fuzzing</li>
+
+| Endpoints | Parameter Presence Fuzzing Results| 
+|---|---|
+| /altoromutual/bank/doTransfer | transfer is optional|
+| /altoromutual/bank/doTransfer | Removing the fromAccount parameter resulted in an application-level error: "Originating account is invalid" |
+| /altoromutual/bank/doTransfer | Empty transferAmount resulted in an application-level error: "Originating account is invalid" |
+| /altoromutual/bank/doTransfer | When either transferAmount or toAccount is missing, the application returns HTTP 500 (Internal Server Error) |
+| /altoromutual/bank/doTransfer | When either transferAmount or toAccount is empty, the application returns HTTP 500 with a NumberFormatException and exposes a detailed Java stack trace.|
+| /altoromutual/bank/doTransfer | When duplicate fromAccount, toAccount, or transferAmount parameters are supplied, the application accepts the request and appears to use the first value (First Value Wins). |
+| /altoromutual/bank/doTransfer | When a non-numeric value is supplied, fromAccount is rejected with an application-level error (HTTP 200), while toAccount and transferAmount trigger HTTP 500 errors with detailed Java stack traces. |
+|---|---|
+| /altoromutual/bank/showAccount | When listAccounts is empty, the application returns HTTP 500 with a NullPointerException and exposes a detailed Java stack trace.|
+| /altoromutual/bank/showAccount | When duplicate listAccounts parameters are supplied, the application accepts the request and appears to use the first value (First Value Wins). |
+| /altoromutual/bank/showAccount | When a non-numeric value is supplied for the listAccounts parameter, the application rejects the input and returns HTTP 500 with a NumberFormatException, exposing a detailed Java stack trace.|
+
+
+<li>Parameter Value & Type Fuzzing</li>
+
+| Endpoints | Parameter Value & Type Fuzzing Results| 
+|---|---|
+| /altoromutual/bank/doTransfer | When fromAccount has invalid type or value, the application returns an application-level error "Originating account is invalid" |
+| /altoromutual/bank/doTransfer | When toAccount is invalid integer value, the application returns an application level error "ERROR: Destination account is invalid" |
+| /altoromutual/bank/doTransfer | When toAccount is invalid type, the application returns HTTP 500 with a NumberFormatException and exposes a detailed Java stack trace |
+| /altoromutual/bank/doTransfer | When transferAmount has negative numeric value, the application returns an application-level error "ERROR: Transfer amount is invalid" |
+| /altoromutual/bank/doTransfer | When transferAmount has negative type, the application returns HTTP 500 with a NumberFormatException and exposes a detailed Java stack trace |
+| /altoromutual/bank/doTransfer | When transferAmount is more than account balance, the application returns HTTP 500 with a NumberFormatException and exposes a detailed Java stack trace |
+| /altoromutual/bank/doTransfer | When transferAmount is -Infinity, the application returns an application level error "200	Transfer amount is invalid" |
+| /altoromutual/bank/doTransfer | When transferAmount is 1e309, the application returns an application level error	"Transaction failed" |
+| /altoromutual/bank/doTransfer | When transferAmount is Infinit,	the application returns HTTP 500 with a JSP NullPointerException |
+| /altoromutual/bank/doTransfer | When transferAmount is 1e10, the application returns HTTP 500 with a 	JSP NullPointerException |
+| /altoromutual/bank/doTransfer | When an invalid value or unexpected data type is supplied for the transfer parameter, the application still processes the transfer successfully. |
+|---|---|
+|/altoromutual/bank/showAccount | Numeric fuzzing of listAccounts triggered HTTP 500 with NumberFormatException and NullPointerException.|
+|/altoromutual/bank/showAccount | String fuzzing triggered HTTP 400 with verbose stack traces for Unicode inputs and HTTP 500 with NumberFormatException or NullPointerException for other inputs.|
+|/altoromutual/bank/showAccount | Encoding fuzzing triggered HTTP 302 for malformed percent-encoding, HTTP 400 for Unicode inputs, and HTTP 500 with NumberFormatException or NullPointerException for the remaining payloads.|
+|/altoromutual/bank/showAccount | Encoding fuzzing returned HTTP 302 for %ZZ, %GG, %2, and %, HTTP 400 for Unicode inputs, and HTTP 500 with NumberFormatException or NullPointerException for all remaining payloads.|
+| /altoromutual/bank/showAccount | Length Boundary fuzzing returned HTTP 302 for %ZZ, %GG, %2, and %, HTTP 400 for Unicode inputs, and HTTP 500 with NumberFormatException or NullPointerException for all remaining payloads.|
+
+
+<li>Result Verification & Documentation</li>
+</ol>
+
+#### <li> HTTP Method Enumeration / Fuzzing </li>
+
+| Endpoints | HTTP Method Enumeration & Fuzzing Results| 
+|---|---|
+| /altoromutual/bank/doTransfer | GET is supported, Potential vulnerability chaining opportunity: State-changing GET requests may facilitate CSRF attacks against the fund transfer functionality. |
+| /altoromutual/bank/doTransfer | The endpoint accepts HEAD requests and returns HTTP 200 without a response body; whether the fund transfer is actually executed remains unverified. |
+| /altoromutual/bank/showAccount | The endpoint functionally supports GET requests. POST requests are accepted but return an empty response body. No account retrieval functionality was observed via POST. |
+
+
+#### <li> Data Format Enumeration / Fuzzing</li>
+
+| Endpoints | Data Format Enumeration / Fuzzing Results| 
+|---|---|
+| /altoromutual/bank/doTransfer | When the request body is submitted in JSON format (application/json), the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces. |
+| /altoromutual/bank/doTransfer | When the request body is submitted in Multipart Form format, the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces. |
+| /altoromutual/bank/doTransfer | When the Content-Type is changed to text/plain while retaining the URL-encoded request body, the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces. |
+| /altoromutual/bank/doTransfer | When the Content-Type header is missing, empty, or invalid, the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces.|
+| /altoromutual/bank/doTransfer | The endpoint handles uppercase and mixed-case variations of application/x-www-form-urlencoded consistently, returning HTTP 200 and reporting successful fund transfers. |
+
+
+| Charset	| HTTP Status	| Application Behavior |
+|---|---|---|
+| UTF-8	| 200	| Transfer success reported |
+| ISO-8859-1	| 200	| Transfer success reported |
+| US-ASCII	| 200	| Transfer success reported |
+| UTF-16	| 500	| NumberFormatException |
+
+
+|Test Case	|Charset	|HTTP Status	|Application Behavior|
+|---|---|---|---|
+|Unknown Charset	|charset=invalid	|200	|Transfer success reported|
+|Empty Charset	|charset=	|200	|Transfer success reported|
+|Numeric Charset	|charset=123	|200	|Transfer success reported|
+|Missing Charset Value	|charset	|200	|Transfer success reported|
+
+|First Content-Type	|Second Content-Type	|HTTP Status	|Result|
+|Form URL-encoded	|Form URL-encoded	|200	|Transfer success reported|
+|Form URL-encoded	|JSON	|200	|Transfer success reported|
+|JSON	| Form URL-encoded|	500	|NumberFormatException|
+
+<b>Notes</b>
+The endpoint appears to support only application/x-www-form-urlencoded for POST body parameter parsing. All tested alternative content types (application/json, multipart/form-data, text/plain, and application/xml) trigger HTTP 500 errors with a NumberFormatException, exposing detailed Java stack traces.
+
 </ol >
 
 ### Phase 4: Authentication & Authorization
 
+#### 4.1 Application-Level Testing
+
+<ol type="A">
+
+##### <li>Session Management</li>
+
+| Testing Category	| Preferred Approach |
+| Session Token Analysis | 	Black-box | 
+| Cookie Security Attributes | 	Black-box | 
+| Session Fixation	| Black-box | 
+| Session Validation | Black-box | 
+| Session Token Exposure | 	Hybrid | 
+| Session Timeout	| Hybrid| 
+| Logout Invalidation	| Black-box| 
+| Concurrent Sessions	| Black-box| 
+| Session Invalidation after Password Change	| Black-box| | 
+| Session Puzzling	| Code Review + Dynamic Validation| 
+
+<ol type="a">
+
+###### <li>Session Token Structure Analysis</li>
+
+| Testing Item | Observation |
+| --- | --- |
+| Token Length | 32 characters |
+| Character Set | Hexadecimal (0–9, A–F) |
+| Token Format | Hexadecimal string |
+| Common Prefix | None observed |
+| Common Suffix | None observed |
+| Fixed Pattern | None observed |
+| Sensitive Information Disclosure | No identifiable username, user ID, timestamp, or other sensitive information observed |
+| Theoretical Maximum Entropy | 128 bits (32 × 4) |
+
+
+###### <li>Cookie Security Attributes</li>
+
+| Endpoint | Attribute | JSESSIONID | AltoroAccounts |
+| --- | --- | --- | --- |
+|POST /altoromutual/doLogin| HttpOnly | Present | Missing |
+|POST /altoromutual/doLogin| Secure | Missing | Missing |
+|POST /altoromutual/doLogin| SameSite | Not explicitly set | Not explicitly set |
+|POST /altoromutual/doLogin| Domain | Not set (Host-only) | Not set (Host-only) |
+|POST /altoromutual/doLogin| Path | /altoromutual | Default (/altoromutual) |
+|POST /altoromutual/doLogin| Expires | Not set | Not set |
+|POST /altoromutual/doLogin| Max-Age | Not set | Not set |
+
+###### <li>Session Validation</li>
+
+**Testing Objective:** Verify that the server properly validates session tokens and grants access to protected resources only when a valid and authenticated session is present.
+
+**Endpoint:** POST /altoromutual/bank/doTransfer
+
+**Session Token:** JSESSIONID
+
+| Test Case | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- |
+| Valid Authenticated Session Token | Access Granted | HTTP 200. Fund transfer completed successfully. | Pass |
+| Invalid Session Token | Access Denied | HTTP 302 redirect to the login page. A new unauthenticated JSESSIONID is issued. | Pass |
+| Empty Session Token | Access Denied | HTTP 302 redirect to the login page. A new unauthenticated JSESSIONID is issued. | Pass |
+| Missing Session Token | Access Denied | HTTP 302 redirect to the login page. A new unauthenticated JSESSIONID is issued. | Pass |
+| Unauthenticated Session Token | Access Denied | HTTP 302 redirect to the login page. The existing unauthenticated JSESSIONID is retained. | Pass |
+
+**Additional Cookie Validation:** AltoroAccounts
+
+**Precondition:** A valid authenticated JSESSIONID is present.
+
+| Test Case | Actual Result |
+| --- | --- |
+| Valid AltoroAccounts Cookie | HTTP 200. Fund transfer reported as successful. |
+| Invalid AltoroAccounts Cookie | HTTP 200. Fund transfer reported as successful. |
+| Empty AltoroAccounts Cookie | HTTP 200. Fund transfer reported as successful. |
+| Missing AltoroAccounts Cookie | HTTP 200. Fund transfer reported as successful. |
+
+**Observation:** The endpoint does not require a valid AltoroAccounts cookie to process fund transfer requests.
+
+###### <li>Session Token Exposure</li>
+
+| Test Case | Description | Actual Result |
+| --- | --- | --- |
+| Token in Browser Storage | Inspected Local Storage, Session Storage, IndexedDB, Cache Storage, and Cookies using Browser DevTools. JSESSIONID was stored only in an HttpOnly cookie. No unnecessary session token exposure was observed. | Pass |
+
+###### <li>Session Timeout</li>
+
+**Idle Timeout Configuration:** 30 minutes (Tomcat global web.xml).
+
+**Absolute Timeout Configuration:** Not identified.
+
+| Test Case | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- |
+| Idle Timeout | Session expires after 30 minutes of inactivity | Session expiration after 30 minutes of inactivity was verified. | Pass |
+| Absolute Timeout | Session expires after the maximum allowed session lifetime, regardless of user activity | Not tested. | Not Tested |
+
+###### <li>Logout Invalidation Testing</li>
+
+| Test Case | Testing Steps | Expected Result | Actual Result | Status |
+| --- | --- | --- | --- | --- |
+| Same-User Re-authentication | Logout → Re-login with the same account | Old token invalid | Old token becomes valid again | Fail |
+| Re-authentication with New Token | Logout → Generate a new token → Re-login | Old token invalid; new token valid | Both old and new tokens are valid | Fail |
+| Cross-User Re-authentication | Logout → Login with a different account | Old token invalid | Old token remains unchanged and becomes valid again | Fail |
+
+
+###### <li>Concurrent Session Testing</li>
+| Test Case	| Actual Result	| Status |
+| --- | --- | --- | 
+| Single Session (Baseline)	| Single session works normally.	| Pass |
+| Multiple Concurrent Sessions	| Three independent sessions are simultaneously valid for the same user.| Observed |
+| Concurrent Session Limit	| At least three concurrent sessions are allowed. |	Partially Tested |
+| New Login Impact	| New login does not invalidate existing sessions.	| Observed |
+| Logout Impact	| Logging out from Firefox does not invalidate Chrome or Safari sessions. |	Observed |
+
+<b>Conclusion</b>: AltoroJ allows multiple concurrent authenticated sessions for the same user account. Each browser receives a unique JSESSIONID. New logins do not invalidate existing sessions. Logging out from one browser does not invalidate sessions in other browsers. The maximum concurrent session limit has not been determined.
+
+
+###### <li>Session Management Security Testing Results</li>
+
+| Test Case | Application Behavior |
+|---|---|
+| Session Token Analysis | Burp Sequencer analysis of 5,001 JSESSIONID tokens indicates excellent randomness, with an estimated effective entropy of 103 bits at a 1% significance level and good statistical reliability. No evidence of weak session token randomness was identified. |
+| Session Fixation | JSESSIONID remains unchanged before and after login, and regains authenticated access after logout and re-login, indicating missing session ID rotation and potential session fixation risk. |
+
+
+</ol>
+</ol>
+
+#### 4.2 Endpoint-Level Testing
+
+
+##### Authentication Enforcement
+
+Endpoint-Level Authentication Testing Matrix
+
+| Endpoint | HTTP Method | Valid | Missing | Empty | Invalid | Unauthenticated |
+| --- | --- | --- | --- | --- | --- | --- |
+| showAccount | GET | | | | | |
+| doTransfer | POST | | | | | |
+| changePassword | | | | | | |
+| Admin Functions | | | | | | |
+
+**Legend:** Pass / Fail / N/A / Not Tested
+
+
+| Endpoint | Test Case | Application Behavior |
+|---|---|---|
+| /altoromutual/bank/doTransfer | Remove AltoroAccounts Cookie | Transfer success reported |
+| /altoromutual/bank/doTransfer | Remove JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/bank/doTransfer | Empty AltoroAccounts Cookie | Transfer success reported |
+| /altoromutual/bank/doTransfer | Empty JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/bank/doTransfer | Invalid AltoroAccounts Cookie | Transfer success reported |
+| /altoromutual/bank/doTransfer | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
+|---|---|---|
+| /altoromutual/bank/showAccount | Remove AltoroAccounts Cookie | Successfully show account |
+| /altoromutual/bank/showAccount | Remove JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/bank/showAccount | Empty AltoroAccounts Cookie | Successfully show account |
+| /altoromutual/bank/showAccount | Empty JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/bank/showAccount | Invalid AltoroAccounts Cookie | Successfully show account |
+| /altoromutual/bank/showAccount | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
+|---|---|---|
+
+##### Authorization Enforcement
+
+| User	| Bank Accounts |
+|---|---|
+| JSmith Demo1234 | 800002、800003 |
+| Admin 	| 800000、800001 |
+| sspeed 	| 800006、800007 |
+
+| Authorization Testing Test Case | Application Behavior |
+|---|---|
+| /altoromutual/bank/doTransfer | Transfer money from jsmith's account (800002) to jsmith's'account (800003)，transfer success reported |
+| /altoromutual/bank/doTransfer | Transfer money from admin account (800000) to jsmith's'account (800003)，return 200 and application-level ERROR: Originating account is invalid |
+| /altoromutual/bank/doTransfer | Transfer money from jsmith's'account (800003) to admin account (800000)，transfer success reported |
+| /altoromutual/bank/doTransfer | Transfer money from admin's'account (800000) to sspeed account (800006)，return 200 and application-level ERROR: Originating account is invalid |
+
+| /altoromutual/bank/doTransfer | <span style="color: red;">Add Jsmith's savings account (800002) to admin's AltoroAccounts Cookie (800000~Corporate~4.943318361E7|800001~Checking~3055820.44|800002~Savings~12004.42), then transfer money from 800002 to admin's account (800001)，transfer success reported</span> |
+
+|/altoromutual/bank/showAccounts | <span style="color: red;">Added Admin's Corporate account (800000) to JSmith's AltoroAccounts cookie and successfully accessed its details via /altoromutual/bank/showAccount?listAccounts=800000, confirming an IDOR vulnerability and indicating that the endpoint trusts the client-controlled account list instead of validating account ownership against the authenticated session on the server side.</span> |
+
+
+##### CSRF Protection
+
 ### Phase 5: Input Validation & Injection
+| Test Case | Application Behavior |
+|---|---|
+| CSRF | Confirmed |
+| IDOR | Confirmed |
+| SQLI | Not Detected  |
+
 
 ### Phase 6: Business Logic & Workflow
+
+| Test Case | Application Behavior |
+|---|---|
+| Race Condition | Confirmed |
+| Workflow Bypass | N/A - No mandatory multi-step workflow or intermediate business state identified. |
+
 
 ### Phase 7: Validation & Reporting
 

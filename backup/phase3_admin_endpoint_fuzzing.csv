@@ -1,0 +1,32 @@
+Request	Payload	Status code	Response received	Error	Timeout	Length	Comment
+0		404	105	false	false	946	
+1	users.jsp	404	105	false	false	934	
+2	user.jsp	404	111	false	false	933	
+3	userManagement.jsp	404	109	false	false	943	
+4	manageUsers.jsp	404	101	false	false	940	
+5	addUser.jsp	404	113	false	false	936	
+6	editUser.jsp	404	97	false	false	937	
+7	deleteUser.jsp	404	105	false	false	939	
+8	userDetails.jsp	404	102	false	false	940	
+9	roles.jsp	404	101	false	false	934	
+10	permissions.jsp	404	19	false	false	940	
+11	accessControl.jsp	404	26	false	false	942	
+12	settings.jsp	404	21	false	false	937	
+13	config.jsp	404	19	false	false	935	
+14	configuration.jsp	404	24	false	false	942	
+15	system.jsp	404	28	false	false	935	
+16	dashboard.jsp	404	17	false	false	938	
+17	reports.jsp	404	17	false	false	936	
+18	audit.jsp	404	26	false	false	934	
+19	auditLogs.jsp	404	15	false	false	938	
+20	logs.jsp	404	14	false	false	933	
+21	activity.jsp	404	13	false	false	937	
+22	sessions.jsp	404	13	false	false	937	
+23	security.jsp	404	18	false	false	937	
+24	accounts.jsp	404	17	false	false	937	
+25	manageAccounts.jsp	404	8	false	false	943	
+26	transactions.jsp	404	6	false	false	941	
+27	manageTransactions.jsp	404	10	false	false	947	
+28	approvals.jsp	404	11	false	false	938	
+29	maintenance.jsp	404	10	false	false	940	
+30	backup.jsp	404	5	false	false	935	
