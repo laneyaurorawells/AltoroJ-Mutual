@@ -1077,11 +1077,19 @@ Endpoint-Level Authentication Testing Matrix
 
 ##### Authorization Enforcement
 
-| User	| Bank Accounts |
-|---|---|
-| JSmith Demo1234 | 800002、800003 |
-| Admin 	| 800000、800001 |
-| sspeed 	| 800006、800007 |
+| Username| Role | Bank Accounts | Available Balances |
+|---|---|---|
+| JSmith | Normal | 800002 | $100000000000000050000.00 |
+| JSmith | Normal | 800003 | $199999999999999970000.00 |
+
+| sspeed | Normal | 800006 | $59302.00 |
+| sspeed | Normal | 800007 | $150.00 |
+
+| Admin | Admin | 800000 | $49432783.61 |
+| Admin | Admin | 800001 | $3056420.44 |
+
+<ol type="A">
+<li>/altoromutual/bank/doTransfer</li>
 
 | Authorization Testing Test Case | Application Behavior |
 |---|---|
@@ -1092,8 +1100,21 @@ Endpoint-Level Authentication Testing Matrix
 
 | /altoromutual/bank/doTransfer | <span style="color: red;">Add Jsmith's savings account (800002) to admin's AltoroAccounts Cookie (800000~Corporate~4.943318361E7|800001~Checking~3055820.44|800002~Savings~12004.42), then transfer money from 800002 to admin's account (800001)，transfer success reported</span> |
 
-|/altoromutual/bank/showAccounts | <span style="color: red;">Added Admin's Corporate account (800000) to JSmith's AltoroAccounts cookie and successfully accessed its details via /altoromutual/bank/showAccount?listAccounts=800000, confirming an IDOR vulnerability and indicating that the endpoint trusts the client-controlled account list instead of validating account ownership against the authenticated session on the server side.</span> |
+<li>/altoromutual/bank/showAccounts</li>
+<b>Privilege Escalation Testing</b>
 
+| Test Case	| Testing Action	| Expected Result | Actual Result | 
+|---|---|---|---|
+| Authorized Access	| User jsmith → Account jsmith	| Granted | Pass |
+| Authorized Access	| User sspeed → Account sspeed	| Granted | Pass |
+| Horizontal Privilege Escalation	| User jsmith → Account sspeed | Denied | Fail |
+| Horizontal Privilege Escalation	| User sspeed → Account jsmith | Denied | Fail |
+| Vertical Privilege Escalation	| User sspeed → Admin-only Account | Denied | Fail |
+| Admin Access	| User Admin → Account jsmith	| Policy-dependent | Fail |
+
+<b>Client-Side Authorization Tampering</b>
+
+</ol>
 
 ##### CSRF Protection
 

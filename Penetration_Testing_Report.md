@@ -522,6 +522,106 @@ session fixation and session hijacking risks.
 
 ---
 
+### Finding: Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access
+
+**Severity:** High
+
+**Affected Endpoint:** `GET /altoromutual/bank/showAccount`
+
+**CWE:** CWE-639 (Authorization Bypass Through User-Controlled Key), CWE-863 (Incorrect Authorization)
+
+**OWASP WSTG Reference:** WSTG-ATHZ-04 (Testing for Insecure Direct Object References), WSTG-ATHZ-02 (Testing for Bypassing Authorization Schema)
+
+**OWASP API Security Top 10:** API1:2023 — Broken Object Level Authorization (BOLA)
+
+#### Description
+
+The `showAccount` endpoint fails to enforce proper object-level authorization when retrieving bank account information. Although the endpoint requires an authenticated session, it does not adequately verify whether the authenticated user is authorized to access the bank account specified by the user-controlled `listAccounts` parameter.
+
+By modifying the account identifier in the request, an authenticated user can retrieve bank account information belonging to other users, including accounts owned by an administrator, without modifying the original `AltoroAccounts` cookie or the authenticated `JSESSIONID`.
+
+This violates the fundamental access control requirement that authentication alone must not grant unrestricted access to application resources. Every request involving a protected resource must be subject to server-side authorization checks based on the authenticated user's identity, resource ownership, and assigned permissions.
+
+#### Evidence / Proof of Concept
+
+Authorization testing was performed using three authenticated user accounts: `jsmith`, `sspeed`, and `admin`.
+
+A legitimate request to retrieve bank account information was intercepted using Burp Suite and sent to Repeater:
+
+```http
+GET /altoromutual/bank/showAccount?listAccounts=<authorized_account_id> HTTP/1.1
+Host: 127.0.0.1:8082
+Cookie: JSESSIONID=<valid_session_token>; AltoroAccounts=<original_cookie_value>
+```
+
+The `listAccounts` parameter was subsequently replaced with an account identifier belonging to another user:
+
+```http
+GET /altoromutual/bank/showAccount?listAccounts=<unauthorized_account_id> HTTP/1.1
+Host: 127.0.0.1:8082
+Cookie: JSESSIONID=<valid_session_token>; AltoroAccounts=<original_cookie_value>
+```
+
+Both the authenticated `JSESSIONID` and the original `AltoroAccounts` cookie remained unchanged throughout the test.
+
+The following results were observed:
+
+| Test Case | Testing Action | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| Authorized Access | jsmith → jsmith's Account | Granted | Granted | Pass |
+| Authorized Access | sspeed → sspeed's Account | Granted | Granted | Pass |
+| Horizontal Privilege Escalation | jsmith → sspeed's Account | Denied | Granted | Fail |
+| Horizontal Privilege Escalation | sspeed → jsmith's Account | Denied | Granted | Fail |
+| Cross-Role Unauthorized Access | sspeed → admin's Account | Denied | Granted | Fail |
+
+**The application returned unauthorized bank account information without requiring any modification to the original session or account-related cookies.**
+
+Expected behavior: the server should verify whether the authenticated user is authorized to access the requested bank account and reject unauthorized requests without disclosing any protected account information.
+
+#### Impact
+
+An authenticated user can bypass object-level access restrictions and retrieve sensitive financial information belonging to other users by manipulating the account identifier supplied to the `showAccount` endpoint.
+
+This vulnerability compromises the confidentiality of customer financial data and undermines the isolation between individual user accounts.
+
+Potential consequences include:
+
+- Unauthorized disclosure of bank account information and associated financial data.
+- Horizontal privilege escalation between users with equivalent privileges.
+- Unauthorized access to accounts belonging to users with higher privilege levels.
+- Potential large-scale disclosure of customer financial information through account identifier enumeration.
+- Increased privacy, regulatory, and compliance risks for financial applications.
+
+The vulnerability requires only a valid authenticated session and knowledge of a target account identifier. No session hijacking, cookie tampering, or administrator privileges are required.
+
+#### Remediation
+
+**Required Fix**
+
+- Enforce server-side object-level authorization for every
+  request to the `showAccount` endpoint. Verify that the
+  authenticated user owns the requested bank account or
+  has been explicitly granted permission to access it.
+- Derive user identity and permissions from trusted
+  server-side data rather than client-controlled
+  parameters or cookies.
+
+**Recommended Security Improvements**
+
+- Consider implementing a centralized, deny-by-default
+  authorization mechanism or authorization-scoped
+  database queries.
+- Reject unauthorized requests with an appropriate
+  HTTP response, such as `403 Forbidden` or
+  `404 Not Found`, without disclosing protected data.
+
+**Regression Testing**
+
+- Add automated authorization regression tests covering
+  cross-user access, cross-role access, and client-side
+  authorization data manipulation.
+
+---
 
 ## 9. Remediation Roadmap
 
