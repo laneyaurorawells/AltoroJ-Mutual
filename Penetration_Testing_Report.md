@@ -72,93 +72,295 @@ identify the affected environments, and state the top remediation priority. -->
 - Validate exploitability and potential business impact in the authorized environment.
 - Provide actionable remediation recommendations.
 
+
 ## 3. Scope and Limitations
 
 ### 3.1 In-Scope Assets
 
-| Asset ID | Application / URL | Environment | Authorized Testing Scope |
+| Asset ID | Application / URL | Environment | Testing Scope |
 |---|---|---|---|
-| A-01 | [Local lab URL] | Local lab | [Permitted activities] |
-
-<!-- Add public demo assets only if the applicable authorization permits the activities. Keep public demo evidence separate from local lab evidence. -->
+| A-01 | https://demo.testfire.net | Remote Demo Environment | Reconnaissance, application mapping, and partial enumeration and fuzzing |
+| A-02 | http://127.0.0.1:8082/altoromutual | Local Lab Environment | Web application and REST API penetration testing |
+| A-03 | AltoroJ Application Source Code | Local Source Repository | Security-focused source code review |
 
 ### 3.2 Out-of-Scope Assets and Activities
 
-- [Excluded hosts, services, and activities]
+- Systems and services outside the designated application scope.
+- Host operating system and network infrastructure security assessment.
+- Comprehensive third-party dependency security assessment.
+- Social engineering and phishing attacks.
+- Denial-of-Service (DoS) and Distributed Denial-of-Service (DDoS) attacks.
+- Destructive testing against the remote demo environment.
 
-### 3.3 Assessment Approach
+
+### 3.3 Assessment Context
 
 | Attribute | Details |
 |---|---|
-| Assessment Type | [Black-box / Gray-box / White-box] |
-| Testing Period | |
-| Authorization / Rules of Engagement | |
-| Application Version / Commit | |
-| Test Data | [Synthetic / lab data] |
+| Assessment Type | Source Code-Assisted Web Application Penetration Testing |
+| Remote Environment Testing Context | Publicly accessible demonstration application provided by HCL Technologies Ltd. for demonstrating web application security testing capabilities. |
+| Local Environment Authorization | Self-managed laboratory environment using an intentionally vulnerable application under the assessor's control. |
+| Local Application Source Repository | [HCL-TECH-SOFTWARE/AltoroJ](https://github.com/HCL-TECH-SOFTWARE/AltoroJ) |
+| Local Application Version | v3.2-8-g1919476 |
+| Local Application Commit | `19194760d39f1c0cce597818a218900938451223` |
+| Local Configuration | Modified `WebContent/WEB-INF/app.properties` |
+| Local REST API Version | 1.0.2 (as declared in the Swagger definition) |
+| Remote Application Version | Not independently verified. |
+| Test Data | Designated demo accounts and synthetic application data. |
+
+**Reference:** [Altoro Mutual Official Website](https://demo.testfire.net) - Website Disclaimer.
+
 
 ### 3.4 Limitations
 
-- [Untested functionality, unavailable accounts, environment differences, time constraints]
+- **Remote Environment Availability:** The assessment initially targeted the remote demo environment. During Phase 3 (Enumeration and Fuzzing), the remote server became unavailable, and testing was subsequently continued in the local lab environment.
+
+- **Environment Differences:** The remote and local deployments may differ in application version, configuration, database contents, and security controls. Findings confirmed in one environment should not be assumed to apply to the other without independent validation.
+
+- **Source Code Review Coverage:** Source code review was security-focused and did not constitute an exhaustive audit of the entire codebase.
+
+- **Testing Coverage:** Testing depth varied based on endpoint functionality, available source code, attack surface, and identified security risks.
+
+- **Point-in-Time Assessment:** The results reflect the tested application versions and configurations during the assessment period. The absence of identified vulnerabilities does not guarantee the absence of security weaknesses.
+
 
 ## 4. Application Overview
 
 ### 4.1 Application Description
 
-[Describe the application and its business functions.]
+Altoro Mutual (AltoroJ) is an intentionally vulnerable web application that simulates an online banking system for demonstrating application security testing capabilities.
+
+The application provides a traditional web interface and REST APIs supporting the following business functions:
+
+- User authentication and session management
+- Bank account information and balance inquiries
+- Transaction history and account activity
+- Fund transfers between bank accounts
+- Customer feedback submission and retrieval
+- User account administration
+- Password management
+
+The application supports three primary access levels: unauthenticated users, authenticated users, and administrators.
+
+Designated demonstration accounts and synthetic banking data are used within the assessment environments.
+
+### 4.2 Technology Stack
 
 ### 4.2 Technology Stack
 
 | Component | Technology | Evidence / Confidence |
 |---|---|---|
-| Frontend | | |
-| Backend | | |
-| Application Server | | |
-| Database | | |
-| Authentication | | |
+| Frontend | HTML, CSS, JavaScript | HTML responses, JavaScript discovery, and frontend source code / High |
+| Server-Side Rendering | JavaServer Pages (JSP) | JSP endpoints and local JSP source code / High |
+| Backend | Java, Java Servlet API | Servlet source code and `web.xml` / High |
+| REST API | JAX-RS | REST API source code and JAX-RS annotations / High |
+| JSON Processing | Apache Wink JSON4J | Java imports and JSON processing in `FeedbackAPI.java` / High |
+| API Documentation | Swagger 2.0 | `WebContent/swagger/properties.json` / High |
+| Remote Application Server | Apache Tomcat / Coyote | Nmap service fingerprinting and HTTP response headers / Medium |
+| Local Application Server | Apache Tomcat | Local Tomcat configuration / High |
+| Database | Pending verification | |
+| Web Authentication | Form-based username and password authentication | Login form and captured HTTP requests / High |
+| API Authentication | Bearer token-based authentication | Swagger API definition / High (documented mechanism) |
+| Session Management | Java HTTP Session, JSESSIONID cookie | HTTP response headers and Servlet/JSP source code / High |
+| Data Formats | HTML, JSON, URL-encoded form data | Captured HTTP traffic and Swagger definition / High |
 
 ### 4.3 Application Architecture and Modules
 
-[Describe the architecture and major application modules.]
+#### Application Architecture
 
-<!-- ![Application Mapping](./images/Altoro_Mutual_Application_Mapping.drawio.png) -->
+Altoro Mutual follows a traditional Java-based web application architecture consisting of three logical layers:
+
+- **Presentation Layer:** HTML, CSS, JavaScript, and JSP pages providing the browser-based user interface.
+
+- **Application Layer:** Java Servlets, REST API resources, and supporting Java classes responsible for request processing, authentication, authorization, and business logic.
+
+- **Data Layer:** Database access and persistence components responsible for storing and retrieving user information,bank accounts, transactions, and customer feedback.
+
+The application exposes business functionality through both traditional web endpoints and REST API endpoints.
+
+#### Application Modules
+
+| Module | Description |
+|---|---|
+| Public Website | Publicly accessible pages, navigation, and general banking information |
+| Authentication and Session Management | User login, logout, identity verification, and session management |
+| Account Management | Bank account information and balance inquiries |
+| Transaction Management | Transaction history and account activity |
+| Fund Transfer | Transfer of funds between bank accounts |
+| Customer Feedback | Customer feedback submission and retrieval |
+| User Preferences | Customization of user preferences |
+| Administration | User account creation, password management, and administrative operations |
+| System Utilities | Server status checks and supporting application utilities |
+| REST API | Programmatic access to supported application functions |
+
+#### Application Mapping Diagram
+
+![Application Mapping](./images/Altoro_Mutual_Application_Mapping.drawio.png)
 
 ### 4.4 User Roles
 
-| Role | Description | Access Level |
+The following user roles were identified during application
+mapping and used to evaluate authentication, authorization,
+and access control mechanisms.
+
+| Role | Description | Intended Access Level |
 |---|---|---|
-| Unauthenticated User | | |
-| Authenticated User | | |
-| Administrator | | |
+| Unauthenticated User | A visitor without an authenticated session | Public pages, login functionality, and publicly available services |
+| Authenticated User | A standard banking customer with an authenticated session | Authorized bank account information, transaction history, fund transfers, and user preferences |
+| Administrator | An authenticated user with administrative privileges | Administrative functions, including user account creation and password management |
+
+#### Assessment Test Accounts
+
+| Username | Role | Testing Purpose |
+|---|---|---|
+| `jsmith` | Authenticated User | Standard user functionality and access control testing |
+| `sspeed` | Authenticated User | Cross-user authorization and horizontal privilege escalation testing |
+| `tuser` | Authenticated User | Additional standard user testing |
+| `admin` | Administrator | Administrative functionality and vertical privilege escalation testing |
+
+The assessment evaluates whether the application enforces
+the intended access boundaries between these user roles.
+
 
 ## 5. Testing Methodology
 
 ### 5.1 Methodology and References
 
-[Describe the assessment approach and applicable references, such as OWASP WSTG, only where actually used.]
+The assessment follows a structured, risk-based penetration
+testing methodology, incorporating applicable test cases from
+the OWASP Web Security Testing Guide (WSTG).
 
-| Phase | Testing Activities | Status |
-|---|---|---|
-| 1. Reconnaissance | Technology and service identification | [Status] |
-| 2. Application Mapping | Application modules, roles, and attack surface | [Status] |
-| 3. Enumeration & Fuzzing | Endpoint, parameter, HTTP method, and data format discovery | [Status] |
-| 4. Authentication & Authorization | Identity, session, and access control testing | [Status] |
-| 5. Input Validation & Injection | Applicable input handling and injection tests | [Status] |
-| 6. Business Logic & Workflow | Business rules, state transitions, and workflow security | [Status] |
-| 7. Validation & Reporting | Reproduction, impact validation, risk rating, and reporting | [Status] |
+The methodology combines manual security testing, automated
+security testing, and security-focused source code review.
+
+Testing techniques are selected based on application
+functionality, available source code, attack surface,
+business criticality, and identified security risks.
+
+The testing phases are iterative and may overlap.
+Potential vulnerabilities identified during any phase
+are manually validated and documented where applicable.
+
+#### Methodology Reference
+
+- [OWASP Web Security Testing Guide (WSTG)](https://owasp.org/www-project-web-security-testing-guide/)
+
+#### Assessment Phases
+
+| Phase | Testing Activities | Remote Environment | Local Environment |
+|---|---|---|---|
+| 1. Reconnaissance | DNS enumeration, service fingerprinting, WAF detection, TLS and HTTP header inspection | Completed | |
+| 2. Application Mapping | Application modules, endpoints, user roles, business workflows, and attack surface identification | Completed | |
+| 3. Enumeration & Fuzzing | Directory, file, endpoint, parameter, HTTP method, and data format enumeration and fuzzing | Partially Completed | In Progress |
+| 4. Authentication & Authorization | Authentication mechanisms, session management, horizontal and vertical access control | Not Performed | |
+| 5. Input Validation & Injection | Input validation, SQL injection, XSS, and other applicable injection tests | Not Performed | |
+| 6. Business Logic & Workflow | Business rule validation, transaction integrity, race conditions, and workflow security | Not Performed | |
+| 7. Validation & Reporting | Vulnerability reproduction, impact validation, risk rating, and remediation recommendations | | In Progress |
 
 ### 5.2 Tools Used
 
 | Tool | Version | Purpose |
 |---|---|---|
-| [Tool] | | |
+| WHOIS | | Domain registration information lookup |
+| dig | | DNS record enumeration and DNS zone transfer testing |
+| Subfinder | | Passive subdomain enumeration |
+| crt.sh | N/A | Certificate Transparency log enumeration |
+| Nmap | 7.993 | Port scanning, service fingerprinting, and OS detection |
+| WAFW00F | 2.4.2 | Web Application Firewall detection |
+| curl | | HTTP request testing, response header inspection, and endpoint verification |
+| OpenSSL | | TLS certificate inspection |
+| OWASP ZAP | | HTTP traffic interception, spidering, AJAX spidering, and forced browsing |
+| Burp Suite | | HTTP traffic analysis, manual security testing, endpoint validation, and fuzzing |
+| Burp Param Miner | | Hidden and undocumented parameter discovery |
+| Burp Sequencer | Included in Burp Suite | Session token randomness analysis |
+| ffuf | | Parameter and endpoint fuzzing |
+| sqlmap | | Automated SQL injection detection and validation |
+| LinkFinder | | JavaScript endpoint discovery |
+| Python | | Custom automation, endpoint extraction, parameter inventory, and data processing |
+| Beautiful Soup | | HTML parsing and endpoint extraction |
+| jq | | JSON response parsing and data extraction |
+| ripgrep (rg) | | Security-focused source code analysis |
+| Browser Developer Tools | | Client-side analysis, cookie inspection, and browser storage inspection |
+| SecLists | | Security testing wordlists |
+| Custom Wordlists | N/A | Application-specific endpoint and parameter fuzzing |
+
+#### Custom Testing Scripts
+
+| Script | Purpose |
+|---|---|
+| `extract_endpoints.py` | Extract and deduplicate endpoints from exported Burp Suite HTTP responses |
+| `extract_parameters.py` | Consolidate endpoint parameters from HTTP traffic, enumeration results, and Swagger documentation |
+| Custom CSV Processing Scripts | Filter, deduplicate, classify, and organize HTTP request records |
+| Custom Fuzzing Wordlists | Support application-specific endpoint discovery and parameter testing |
 
 ### 5.3 Testing Coverage
 
+The following testing coverage matrices summarize the security
+testing activities performed during the assessment.
+
+Testing depth is determined by application functionality,
+business criticality, attack surface, and identified security risks.
+
+Detailed test cases, HTTP requests and responses, and supporting
+evidence are maintained in the assessment testing notes.
+
+#### 5.3.1 Application-Level Testing
+
+| Module / Component | Test Category | Environment | Result | Evidence / Finding ID |
+|---|---|---|---|---|
+| DNS | DNS Enumeration and Zone Transfer | Remote | Tested - No Finding Observed | Phase 1 |
+| Infrastructure | Host and Service Fingerprinting | Remote | Tested | Phase 1 |
+| Infrastructure | Virtual Host Enumeration | Remote | Tested - No Finding Observed | Phase 1 |
+| WAF | WAF Detection | Remote | No WAF Detected | Phase 1 |
+| HTTPS | TLS Certificate Validation | Remote | Finding Confirmed | TBD |
+| Application | Application Mapping | Remote | Completed | Phase 2 |
+| Application | Directory and Endpoint Enumeration | Remote / Local | In Progress | Phase 3 |
+| Session Management | Session Token Structure and Randomness | Local | Tested - No Finding Observed | Phase 4 |
+| Session Management | Cookie Security Attributes | Local | Observations Recorded | Phase 4 |
+| Session Management | Session Fixation | Local | Further Validation Required | Phase 4 |
+| Session Management | Session Token Exposure | Local | Tested - No Finding Observed | Phase 4 |
+| Session Management | Idle Session Timeout | Local | Tested - No Finding Observed | Phase 4 |
+| Session Management | Absolute Session Timeout | Local | Not Tested | |
+| Session Management | Logout Invalidation | Local | Finding Confirmed | TBD |
+| Session Management | Concurrent Sessions | Local | Partially Tested | Phase 4 |
+| Session Management | Session Invalidation after Password Change | Local | Not Tested | |
+| Session Management | Session Puzzling | Local | Not Tested | |
+
+#### 5.3.2 Endpoint-Level Testing
+
 | Module / Endpoint | Test Category | Environment | Result | Evidence / Finding ID |
 |---|---|---|---|---|
-| | | | | |
-
-<!-- Suggested results: Tested – No Finding Observed, Finding Confirmed, Inconclusive, Not Tested, Not Applicable. -->
+| POST /doLogin | Hidden Parameter Discovery | Local | Tested - No Finding Observed | Phase 3 |
+| POST /doLogin | Parameter Presence, Value and Type Fuzzing | Local | Tested - No Finding Observed | Phase 3 |
+| POST /doLogin | HTTP Method Fuzzing | Local | Tested - No Finding Observed | Phase 3 |
+| POST /doLogin | Data Format Fuzzing | Local | Partially Tested | Phase 3 |
+| POST /doLogin | SQL Injection | Local | Finding Confirmed | TBD |
+| POST /doLogin | Authentication Bypass | Local | Finding Confirmed | TBD |
+| POST /doLogin | Username Enumeration | Local | Tested - No Finding Observed | Phase 5 |
+| POST /doLogin | XSS | Local | Tested - No Finding Observed | Phase 5 |
+| POST /doLogin | Rate Limiting | Local | Finding Confirmed | TBD |
+| POST /doLogin | Account Lockout | Local | Finding Confirmed | TBD |
+| POST /bank/doTransfer | Hidden Parameter Discovery | Local | Tested - No Finding Observed | Phase 3 |
+| POST /bank/doTransfer | Parameter Presence, Value and Type Fuzzing | Local | Finding Confirmed | TBD |
+| POST /bank/doTransfer | HTTP Method Fuzzing | Local | Partially Tested | Phase 3 |
+| POST /bank/doTransfer | Data Format Fuzzing | Local | Partially Tested - Finding Confirmed | TBD |
+| POST /bank/doTransfer | Authentication Enforcement | Local | Tested - No Finding Observed | Phase 4 |
+| POST /bank/doTransfer | Authorization Enforcement / IDOR | Local | Finding Confirmed | TBD |
+| POST /bank/doTransfer | CSRF | Local | Finding Confirmed | TBD |
+| POST /bank/doTransfer | SQL Injection | Local | Tested - No Finding Observed | Phase 5 |
+| GET /bank/doTransfer | Race Condition | Local | Finding Confirmed | TBD |
+| GET /bank/doTransfer | Workflow Bypass | Local | Not Applicable | Phase 6 |
+| GET /bank/showAccount | Hidden Parameter Discovery | Local | Tested - No Finding Observed | Phase 3 |
+| GET /bank/showAccount | Parameter Presence, Value and Type Fuzzing | Local | Finding Confirmed | TBD |
+| GET /bank/showAccount | Authentication Enforcement | Local | Tested - No Finding Observed | Phase 4 |
+| GET /bank/showAccount | Authorization Enforcement / IDOR | Local | Finding Confirmed | TBD |
+| GET /bank/showAccount | Client-Side Authorization Tampering | Local | Inconclusive | Phase 4 |
+| GET /bank/showAccount | SQL Injection | Local | Tested - No Finding Observed | Phase 5 |
+| GET /bank/showAccount | XSS | Local | Tested - No Finding Observed | Phase 5 |
+| GET /bank/showAccount | CORS Misconfiguration | Local | Tested - No Finding Observed | Phase 5 |
+| GET /bank/showAccount | HTTP Parameter Pollution | Local | Tested - No Finding Observed | Phase 5 |
+| GET /bank/showAccount | Host Header Injection | Local | Tested - No Finding Observed | Phase 5 |
+| POST /sendFeedback | Hidden Parameter Discovery | Local | Tested - No Finding Observed | Phase 3 |
 
 ## 6. Risk Rating Methodology
 
@@ -189,7 +391,25 @@ identify the affected environments, and state the top remediation priority. -->
 
 | Finding ID | Vulnerability | Affected Asset | Severity | CVSS | Status |
 |---|---|---|---|---|---|
-| | | | | | |
+| F-001 | Cross-Site Request Forgery (CSRF) in Fund Transfer Function | A-02 | High | TBD | Confirmed |
+| F-002 | Information Disclosure via Improper Error Handling | A-02 | Low | TBD | Confirmed |
+| F-003 | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | TBD | Confirmed |
+| F-004 | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | TBD | Confirmed |
+| F-005 | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | TBD | Confirmed |
+| F-006 | Missing Rate Limiting on Login Endpoint | A-02 | Medium | TBD | Confirmed |
+| F-007 | Missing Account Lockout Mechanism | A-02 | Medium | TBD | Confirmed |
+
+
+### Appendix A: Draft Finding Tracker (Internal Only)
+
+| Candidate ID | Potential Finding | Environment | Validation Status | Next Validation Step | Evidence |
+|---|---|---|---|---|---|
+| CAND-001 | Sensitive State-Changing Operation Accessible via GET Method | Local | Transfer success response confirmed | Verify actual account balance changes and transaction records | HTTP request and response |
+| CAND-002 | IDOR via Client-Controlled Account Cookie | Local | Unauthorized transfer success response confirmed | Verify actual unauthorized fund transfer and account balance changes | Modified AltoroAccounts cookie and HTTP response |
+| CAND-003 | Race Condition in Fund Transfer Leading to Double-Spending | Local | Concurrent successful transfer responses confirmed | Verify account balances, transaction records, and actual double-spending | Burp Repeater parallel requests |
+| CAND-004 | Potential Session Fixation Due to Missing Session ID Rotation | Local | Missing session ID rotation confirmed | Validate session fixation exploitability | Session ID comparison |
+| CAND-005 | Improper Monetary Input Validation Allows NaN Transfer Amounts | Local | NaN acceptance confirmed | Verify transaction persistence and financial data corruption | HTTP request and response |
+
 
 ## 8. Detailed Vulnerability Findings
 
