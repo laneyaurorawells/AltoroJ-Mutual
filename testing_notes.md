@@ -803,11 +803,33 @@ python3 extract_parameters.py \
 ```
 
 <li>Hidden Parameter Discovery</li>
+<ol type="a">
+<li> Passive Discovery</li>
+<ol>
+<li>Analyze JavaScript files</li>
+<li>Analyze HTML forms and hidden fields</li>
+<li>Analyze HTTP request history</li>
+<li>Compare requests across different user roles</li>
+<li>Compare requests across different business workflows</li>
+<li>Analyze HTTP response data structures</li>
+<li>Review API documentation</li>
+</ol>
+
+<li>Candidate Parameter Collection</li>
+<ol>
+<li>Optional parameters</li>
+<li>Conditional parameters</li>
+<li>Undocumented parameters</li>
+<li>Parameters from related endpoints</li>
+<li>Additional object properties</li>
+</ol>
+
+<li> Active Discovery</li>
 <ol type="i">
-<li>Dynamic Pages</li>
-<li>High-Risk Business Functions</li>
-<li>POST Form Endpoints</li>
-<li>REST APIs</li>
+<li>Manual testing using Burp Repeater</li>
+<li>Application-specific parameter wordlist</li>
+<li>Param Miner</li>
+<li>ffuf (when appropriate)</li>
 </ol>
 
 |Priority	| Endpoint Type|	Example Endpoints |
@@ -816,18 +838,29 @@ python3 extract_parameters.py \
 |P2 — Medium| Business Data Queries	| /bank/showAccount、/bank/showTransactions、/bank/queryxpath.jsp |
 |P3 — Low	| General Dynamic Pages	| /index.jsp、/bank/customize.jsp |
 
-| Endpoints | Param Miner Results| 
-|---|---|
-| /altoromutual/bank/doTransfer | Not Found |
-| /altoromutual/bank/showAccount | Not Found | 
+Use Burp Suite Param Miner or ffuf to discover hidden or undocumented parameters in previously identified endpoints.
+
+Manually verify any candidate parameters using Burp Repeater.
+
+| Endpoint | Testing Method | Result |
+|---|---|---|
+| /altoromutual/bank/doTransfer | Param Miner | No hidden parameters identified under the tested conditions. |
+| /altoromutual/bank/showAccount | Param Miner | No hidden parameters identified under the tested conditions. |
+| /altoromutual/doLogin | Param Miner  | No observable differences in HTTP responses were identified between baseline requests and requests containing additional parameters. No hidden parameters were identified under the tested conditions. |
+| /altoromutual/sendFeedback | JSP and Servlet Source Code Review | No additional hidden parameters identified in the reviewed code. Parameters `cfile` and `submit` are present in the baseline request but are not read by the Servlet. |
 
 Do parameter fuzzing using command ffuf, no additional parameter identified
 ```
-ffuf -u 'http://127.0.0.1:8082/altoromutual/bank/showAccount?listAccounts=FUZZ' \
--w ~/workspace/SecLists/Discovery/Web-Content/burp-parameter-names.txt -b 'JSESSIONID=89D56D1E175A201D10CC0DFB3F2F6E1A' -mc all -t 5
+ffuf -u 'http://127.0.0.1:8082/altoromutual/bank/showAccount?listAccounts=800002&FUZZ=test' \
+-w ~/workspace/SecLists/Discovery/Web-Content/burp-parameter-names.txt \
+-b 'JSESSIONID=<VALID_TOKEN>' \
+-mc all -t 5
 ```
+</ol>
 
 <li>Parameter Presence Fuzzing</li>
+
+Test each parameter under four conditions: present with a valid value (baseline), missing, empty, and duplicate. Modify one parameter at a time while keeping all other parameters unchanged. Analyze server responses and application behavior to identify improper parameter handling, missing required parameter validation, and potential HTTP Parameter Pollution (HPP) issues. Manually verify anomalous behavior and document the results.
 
 | Endpoints | Parameter Presence Fuzzing Results| 
 |---|---|
@@ -843,34 +876,245 @@ ffuf -u 'http://127.0.0.1:8082/altoromutual/bank/showAccount?listAccounts=FUZZ' 
 | /altoromutual/bank/showAccount | When duplicate listAccounts parameters are supplied, the application accepts the request and appears to use the first value (First Value Wins). |
 | /altoromutual/bank/showAccount | When a non-numeric value is supplied for the listAccounts parameter, the application rejects the input and returns HTTP 500 with a NumberFormatException, exposing a detailed Java stack trace.|
 
+**Endpoint:** POST /altoromutual/bank/doTransfer
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| fromAccount | | Originating account is invalid | To Verify | First Value Wins |
+| toAccount | | HTTP 500 | HTTP 500, NumberFormatException | First Value Wins |
+| transferAmount | | HTTP 500 | To Verify | First Value Wins |
+| transfer | | Optional | | |
+
+**Endpoint:** GET /altoromutual/bank/showAccount
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| listAccounts | | | HTTP 500, NullPointerException | First Value Wins |
+
+**Endpoint:** POST /altoromutual/doLogin
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| uid | 302 → main.js | 302 → login.js | 302 → login.js | First Value Wins|
+| passw | 302 → main.js | 302 → login.js | 302 → login.js | First Value Wins|
+| btnSubmit | 302 → main.js | 302 → main.js | 302 → main.js | No observable difference |
+
 
 <li>Parameter Value & Type Fuzzing</li>
 
-| Endpoints | Parameter Value & Type Fuzzing Results| 
-|---|---|
-| /altoromutual/bank/doTransfer | When fromAccount has invalid type or value, the application returns an application-level error "Originating account is invalid" |
-| /altoromutual/bank/doTransfer | When toAccount is invalid integer value, the application returns an application level error "ERROR: Destination account is invalid" |
-| /altoromutual/bank/doTransfer | When toAccount is invalid type, the application returns HTTP 500 with a NumberFormatException and exposes a detailed Java stack trace |
-| /altoromutual/bank/doTransfer | When transferAmount has negative numeric value, the application returns an application-level error "ERROR: Transfer amount is invalid" |
-| /altoromutual/bank/doTransfer | When transferAmount has negative type, the application returns HTTP 500 with a NumberFormatException and exposes a detailed Java stack trace |
-| /altoromutual/bank/doTransfer | When transferAmount is more than account balance, the application returns HTTP 500 with a NumberFormatException and exposes a detailed Java stack trace |
-| /altoromutual/bank/doTransfer | When transferAmount is -Infinity, the application returns an application level error "200	Transfer amount is invalid" |
-| /altoromutual/bank/doTransfer | When transferAmount is 1e309, the application returns an application level error	"Transaction failed" |
-| /altoromutual/bank/doTransfer | When transferAmount is Infinit,	the application returns HTTP 500 with a JSP NullPointerException |
-| /altoromutual/bank/doTransfer | When transferAmount is 1e10, the application returns HTTP 500 with a 	JSP NullPointerException |
-| /altoromutual/bank/doTransfer | When an invalid value or unexpected data type is supplied for the transfer parameter, the application still processes the transfer successfully. |
-|---|---|
-|/altoromutual/bank/showAccount | Numeric fuzzing of listAccounts triggered HTTP 500 with NumberFormatException and NullPointerException.|
-|/altoromutual/bank/showAccount | String fuzzing triggered HTTP 400 with verbose stack traces for Unicode inputs and HTTP 500 with NumberFormatException or NullPointerException for other inputs.|
-|/altoromutual/bank/showAccount | Encoding fuzzing triggered HTTP 302 for malformed percent-encoding, HTTP 400 for Unicode inputs, and HTTP 500 with NumberFormatException or NullPointerException for the remaining payloads.|
-|/altoromutual/bank/showAccount | Encoding fuzzing returned HTTP 302 for %ZZ, %GG, %2, and %, HTTP 400 for Unicode inputs, and HTTP 500 with NumberFormatException or NullPointerException for all remaining payloads.|
-| /altoromutual/bank/showAccount | Length Boundary fuzzing returned HTTP 302 for %ZZ, %GG, %2, and %, HTTP 400 for Unicode inputs, and HTTP 500 with NumberFormatException or NullPointerException for all remaining payloads.|
+Perform parameter value and type fuzzing (including invalid data types and invalid values) using Burp Intruder or ffuf with appropriate wordlists selected based on each parameter's expected data type, format, value range, and business constraints.
+Fuzz one parameter at a time while keeping all other parameters unchanged.
+Analyze anomalous responses, manually verify potential security issues, and document the results.
 
+| Wordlist                | fromAccount | toAccount | transferAmount | transfer |
+|-------------------------|:-----------:|:---------:|:--------------:|:--------:|
+| numeric-fields-only.txt | ✓           | ✓         | ✓              | —        |
+| monetary.txt            | —           | —         | ✓              | —        |
+| boolean.txt             | —           | —         | —              | —        |
+| date.txt                | —           | —         | —              | —        |
+| enum.txt                | —           | —         | —              | ✓        |
+| encoding.txt            | ✓           | ✓         | ✓              | ✓        |
+| length-boundary.txt     | ✓           | ✓         | ✓              | ✓        |
+| special-chars.txt       | ✓           | ✓         | ✓              | ✓        |
+| structured-data.txt     | ✓           | ✓         | ✓              | ✓        |
+
+**Legend:**
+- ✓: Recommended for fuzzing
+- —: Low priority / Not directly applicable
+
+
+**Endpoint:** POST /altoromutual/bank/doTransfer
+
+| Parameter | Fuzzing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| fromAccount | Numeric Fuzzing | numeric-fields-only.txt | 200 | Originating account is invalid |
+| fromAccount | String Fuzzing | string.txt | 200 | Originating account is invalid |
+| fromAccount | Special Character Fuzzing | special-chars.txt | 200 | Originating account is invalid |
+| fromAccount | Structured Data Fuzzing | structured-data.txt | 200 | Originating account is invalid |
+| fromAccount | Length Boundary Fuzzing | length-boundary.txt | 200 | Originating account is invalid |
+| fromAccount | Boolean Fuzzing | boolean.txt | 200 | Originating account is invalid |
+| fromAccount | Date Fuzzing | date.txt | 200 | Originating account is invalid |
+| fromAccount | Encoding Fuzzing | encoding.txt | 200 | Originating account is invalid |
+| fromAccount | Enum Fuzzing | enum.txt | 200 | Originating account is invalid |
+| fromAccount | Monetary Fuzzing | monetary.txt | 200 | Originating account is invalid |
+| fromAccount | Invalid Value | Invalid account number | 200 | Originating account is invalid |
+| toAccount | Numeric Fuzzing | numeric-fields-only.txt (Integer values) | 200 | Destination account is invalid |
+| toAccount | Numeric Fuzzing | numeric-fields-only.txt (Non-integer and invalid numeric formats) | 500 | NumberFormatException |
+| toAccount | String Fuzzing | string.txt | 500 | NumberFormatException |
+| toAccount | Special Character  Fuzzing | special-chars.txt | 500 | NumberFormatException |
+| toAccount | Structured Data Fuzzing | structured-data.txt | 500 | NumberFormatException |
+| toAccount | Length Boundary Fuzzing | length-boundary.txt | 500 | NumberFormatException |
+| toAccount | Boolean Fuzzing | boolean.txt | 500 | NumberFormatException |
+| toAccount | Date Fuzzing | date.txt | 500 | NumberFormatException |
+| toAccount | Encoding Fuzzing | encoding.txt | 500 | NumberFormatException |
+| toAccount | Enum Fuzzing | enum.txt | 500 | NumberFormatException |
+| toAccount | Monetary Fuzzing | monetary.txt | 500 | NumberFormatException |
+| toAccount | Invalid Value | Invalid account number | 200 | Destination account is invalid |
+| transferAmount | Numeric Fuzzing | numeric-fields-only.txt (Accepted numeric values) | 200 | Transfer success reported |
+| transferAmount | Numeric Fuzzing | numeric-fields-only.txt (Negative numeric values) | 200 | Transfer amount is invalid |
+| transferAmount | Numeric Fuzzing | numeric-fields-only.txt (Extreme values and malformed numeric inputs) | 500 | NullPointerException |
+| transferAmount | String Fuzzing | string.txt | 500 | NumberFormatException |
+| transferAmount | Special Character Fuzzing | special-chars.txt | 500 | NumberFormatException |
+| transferAmount | Structured Data Fuzzing | structured-data.txt | 500 | NumberFormatException |
+| transferAmount | Length Boundary Fuzzing | length-boundary.txt | 500 | NumberFormatException |
+| transferAmount | Boolean Fuzzing | boolean.txt | 500 | NumberFormatException |
+| transferAmount | Date Fuzzing | date.txt | 500 | NumberFormatException |
+| transferAmount | Encoding Fuzzing | Malformed URL encoding (%ZZ, %GG, %2) | 500 | NullPointerException |
+| transferAmount | Encoding Fuzzing | Double URL encoding (%2525) | 500 | NumberFormatException |
+| transferAmount | Encoding Fuzzing | Valid URL encoding (%30, %31) | 200 | Transfer success reported |
+| transferAmount | Enum Fuzzing | enum.txt | 500 | NumberFormatException |
+| transferAmount | Monetary Fuzzing | monetary.txt (Accepted monetary values) | 200 | Transfer success reported |
+| transferAmount | Monetary Fuzzing | monetary.txt (Zero amounts) | 200 | Transfer success reported |
+| transferAmount | Monetary Fuzzing | monetary.txt (Excessive decimal precision) | 200 | Transfer success reported |
+| transferAmount | Monetary Fuzzing | monetary.txt (Negative amounts) | 200 | Transfer amount is invalid |
+| transferAmount | Monetary Fuzzing | monetary.txt (Extremely large amounts) | 200 | Transfer success reported |
+| transferAmount | Monetary Fuzzing | monetary.txt (Scientific notation) | 200 | Transfer success reported |
+| transferAmount | Monetary Fuzzing | monetary.txt (Special numeric values) | 200 | To Verify |
+| transferAmount | Monetary Fuzzing | monetary.txt (Invalid monetary formats) | 500 | NumberFormatException |
+| transferAmount | Invalid Value | Invalid transfer amount | 200 | Transfer amount is invalid |
+| transferAmount | Monetary Fuzzing | NaN | 200 | Transfer success reported |
+| transferAmount | Monetary Fuzzing | Infinity | 200 | Transaction failed. Please try again later. |
+| transferAmount | Monetary Fuzzing | -Infinity | 200 | Transfer amount is invalid |
+| transfer | Numeric Fuzzing | numeric-fields-only.txt | 200 | Transfer success reported |
+| transfer | String Fuzzing | string.txt | 200 | Transfer success reported |
+| transfer | Special Character Fuzzing | special-chars.txt | 200 | Transfer success reported |
+| transfer | Structured Data Fuzzing | structured-data.txt | 200 | Transfer success reported |
+| transfer | Length Boundary Fuzzing | length-boundary.txt | 200 | Transfer success reported |
+| transfer | Boolean Fuzzing | boolean.txt | 200 | Transfer success reported |
+| transfer | Date Fuzzing | date.txt | 200 | Transfer success reported |
+| transfer | Encoding Fuzzing | encoding.txt | 200 | Transfer success reported |
+| transfer | Enum Fuzzing | enum.txt | 200 | Transfer success reported |
+| transfer | Monetary Fuzzing | monetary.txt | 200 | Transfer success reported |
+| transfer | Invalid Value | Invalid transfer action | 200 | Transfer success reported |
+
+
+**Observation:**
+
+- The application exhibits inconsistent input validation and error handling between `fromAccount` and `toAccount`.
+- Invalid inputs supplied to `fromAccount` are handled through application-level error messages.
+- Fuzzing `toAccount` triggers HTTP 500 responses with NumberFormatException.
+- Nonexistent account IDs are rejected through application-level error messages.
+
+
+**Endpoint:** GET /altoromutual/bank/showAccount
+
+| Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| listAccounts | Numeric Fuzzing | numeric-fields-only.txt (Parseable integer values) | 500 | NullPointerException |
+| listAccounts | Numeric Fuzzing | numeric-fields-only.txt (Invalid numeric formats and out-of-range values) | 500 | NumberFormatException |
+| listAccounts | String Fuzzing | string.txt (Numeric strings and certain Unicode inputs, ä¸­æ,123，æ¥æ¬èª，Ã©，ä½ å¥½) | 500 | NullPointerException |
+| listAccounts | String Fuzzing | string.txt (Remaining string inputs) | 500 | NumberFormatException |
+| listAccounts | Special Character Fuzzing | % | 302 | Redirect |
+| listAccounts | Special Character Fuzzing | [, ] | 400 | Bad Request |
+| listAccounts | Special Character Fuzzing | #, &, + | 500 | NullPointerException |
+| listAccounts | Special Character Fuzzing | special-chars.txt (Remaining payloads) | 500 | NumberFormatException |
+| listAccounts | Structured Data Fuzzing | structured-data.txt (Payloads containing square brackets) | 400 | Bad Request |
+| listAccounts | Structured Data Fuzzing | structured-data.txt (Remaining payloads) | 500 | NumberFormatException |
+| listAccounts | Length Boundary Fuzzing | length-boundary.txt | 500 | NumberFormatException |
+| listAccounts | Boolean Fuzzing | boolean.txt (1, 0, -1, 2) | 500 | NullPointerException |
+| listAccounts | Boolean Fuzzing | boolean.txt (Remaining payloads) | 500 | NumberFormatException |
+| listAccounts | Date Fuzzing | date.txt (20261126, 0, -1, 2147483647, 2147483648) | 500 | NullPointerException |
+| listAccounts | Date Fuzzing | date.txt (Remaining payloads) | 500 | NumberFormatException |
+| listAccounts | Encoding Fuzzing | encoding.txt (NullPointerException-triggering payloads) | 500 | NullPointerException |
+| listAccounts | Encoding Fuzzing | %FF, %FE, %E4%B8%AD, %EF%BB%BF | 500 | IllegalArgumentException |
+| listAccounts | Encoding Fuzzing | encoding.txt (Remaining payloads) | 500 | NumberFormatException |
+| listAccounts | Enum Fuzzing | enum.txt (Encoded comment text) | 400 | Bad Request |
+| listAccounts | Enum Fuzzing | enum.txt (0, 1, -1, 999) | 500 | NullPointerException |
+| listAccounts | Enum Fuzzing | enum.txt (Remaining payloads) | 500 | NumberFormatException |
+| listAccounts | Monetary Fuzzing | monetary.txt (1, -1, 100) | 500 | NullPointerException |
+| listAccounts | Monetary Fuzzing | monetary.txt (Remaining payloads) | 500 | NumberFormatException |
+| listAccounts | Invalid Value | Invalid account number | 500 | NullPointerException |
+
+**Conclusion:**
+
+All 10 standard fuzzing categories and business-specific invalid value testing were completed for the `listAccounts` parameter.
+
+The application exhibited inconsistent input validation and error handling, resulting in HTTP redirects, HTTP 400 responses, and HTTP 500 responses with various Java exceptions, including:
+
+- NumberFormatException
+- NullPointerException
+- IllegalArgumentException
+
+Source code and stack trace analysis confirmed that the account identifier is parsed using Java's Long.parseLong() method.
+
+Invalid numeric formats trigger NumberFormatException, while parseable but nonexistent account identifiers appear to trigger NullPointerException due to missing null checks.
+
+The verbose error responses disclose internal implementation details, source code fragments, stack traces, and server version information.
+
+**Security Finding:**
+- Information Disclosure Through Verbose Error Messages (Previously identified; additional evidence collected.)
+
+No additional security vulnerabilities were confirmed during parameter value and type fuzzing.
+
+**Endpoint:** POST /altoromutual/doLogin
+
+| Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| uid | Numeric Fuzzing | numeric-fields-only.txt (All payloads) | 302 | Redirect to login.jsp |
+| uid | String Fuzzing | string.txt (All payloads) | 302 | Redirect to login.jsp |
+| uid | Special Character Fuzzing | special-chars.txt (All payloads) | 302 | Redirect to login.jsp |
+| uid | Structured Data Fuzzing | structured-data.txt | 302 | Redirect to login.jsp |
+| uid | Length Boundary Fuzzing | length-boundary.txt | 302 | Redirect to login.jsp |
+| uid | Boolean Fuzzing | boolean.txt | 302 | Redirect to login.jsp |
+| uid | Date Fuzzing | date.txt | 302 | Redirect to login.jsp |
+| uid | Encoding Fuzzing | encoding.txt | 302 | Redirect to login.jsp |
+| uid | Enum Fuzzing | enum.txt | 302 | Redirect to login.jsp |
+| uid | Monetary Fuzzing | monetary.txt | 302 | Redirect to login.jsp |
+| uid | Null-like Value Fuzzing | null, undefined, NULL, None | 302 | Redirect to login.jsp |
+| uid | Case Variation | JSMITH, Jsmith, jSmith | 302 | Redirect to main.js
+| uid | Whitespace Fuzzing | js%20mith, %20, %20%20%20, %09, jsmith%C2%A0 | 302 | Redirect to login.jsp |
+| uid | Whitespace Fuzzing | jsmith%20, %20jsmith%20, %20%20jsmith%20%20, %09jsmith, jsmith%09, jsmith%0A, jsmith%0D | 302 | Redirect to main.jsp |
+| uid | Invalid Value | Non-existent username | 302 | Redirect to login.jsp |
+| passw | Numeric Fuzzing | numeric-fields-only.txt | 302 | Redirect to login.jsp |
+| passw | String Fuzzing | string.txt | 302 | Redirect to login.jsp |
+| passw | Special Character Fuzzing | special-chars.txt | 302 | Redirect to login.jsp |
+| passw | Structured Data Fuzzing | structured-data.txt | 302 | Redirect to login.jsp |
+| passw | Length Boundary Fuzzing | length-boundary.txt | 302 | Redirect to login.jsp |
+| passw | Boolean Fuzzing | boolean.txt | 302 | Redirect to login.jsp |
+| passw | Date Fuzzing | date.txt | 302 | Redirect to login.jsp |
+| passw | Encoding Fuzzing | encoding.txt | 302 | Redirect to login.jsp |
+| passw | Enum Fuzzing | enum.txt | 302 | Redirect to login.jsp |
+| passw | Monetary Fuzzing | monetary.txt | 302 | Redirect to login.jsp |
+| passw | Null-like Value Fuzzing | null, undefined, NULL, None | 302 | Redirect to login.jsp |
+| passw | Case Variation | DEMO1234, Demo1234 | 302 | Redirect to main.js |
+| passw | Whitespace Fuzzing | demo%201234, %20, %20%20%20, %09, demo1234%C2%A0 | 302 | Redirect to login.jsp |
+| passw | Whitespace Fuzzing | %20demo1234, demo1234%20, %20demo1234%20, %20%20demo1234%20%20, %09demo1234, demo1234%09, demo1234%0A, demo1234%0D | 302 | Redirect to main.jsp |
+| passw | Invalid Value | Incorrect password | 302 | Redirect to login.jsp |
+| btnSubmit | Numeric Fuzzing | numeric-fields-only.txt | 302 | Redirect to main.jsp |
+| btnSubmit | String Fuzzing | string.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Special Character Fuzzing | special-chars.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Structured Data Fuzzing | structured-data.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Length Boundary Fuzzing | length-boundary.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Boolean Fuzzing | boolean.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Date Fuzzing | date.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Encoding Fuzzing | encoding.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Enum Fuzzing | enum.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Monetary Fuzzing | monetary.txt | 302 | Redirect to main.jsp |
+| btnSubmit | Invalid Value | Unexpected submit button value | 302 | Redirect to main.jsp |
+
+**Observations:**
+- Both username and password parameters exhibit consistent leading and trailing whitespace normalization behavior.
+- The observed behavior is consistent with Java String.trim().
+- Password normalization may affect password integrity and consistency across authentication-related functions.
+- Further validation is required to determine security impact.
+- No security vulnerability confirmed at this stage.
+
+**Security Assessment:**
+- Input normalization behavior identified.
+- No security vulnerability confirmed under the tested conditions.
 
 <li>Result Verification & Documentation</li>
 </ol>
 
 #### <li> HTTP Method Enumeration / Fuzzing </li>
+
+Perform HTTP method enumeration and fuzzing by systematically replacing the original HTTP method with alternative methods, including GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, TRACE, CONNECT, and unsupported custom methods.
+
+Adjust parameter placement and request format as necessary. Analyze HTTP responses and actual application behavior to identify unexpectedly supported methods, unintended business operations, and potential security issues.
+
+Manually verify anomalous behavior and document the results.
+
+**Endpoint:** POST /altoromutual/bank/doTransfer
 
 | Endpoints | HTTP Method Enumeration & Fuzzing Results| 
 |---|---|
@@ -878,40 +1122,95 @@ ffuf -u 'http://127.0.0.1:8082/altoromutual/bank/showAccount?listAccounts=FUZZ' 
 | /altoromutual/bank/doTransfer | The endpoint accepts HEAD requests and returns HTTP 200 without a response body; whether the fund transfer is actually executed remains unverified. |
 | /altoromutual/bank/showAccount | The endpoint functionally supports GET requests. POST requests are accepted but return an empty response body. No account retrieval functionality was observed via POST. |
 
+| Endpoint | HTTP Method | HTTP Status | Application Behavior |
+|---|---|---|---|
+| /altoromutual/bank/doTransfer | POST (Baseline) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | GET | | Fund transfer functionality supported; state-changing GET requests may facilitate CSRF attacks |
+| /altoromutual/bank/doTransfer | PUT | | |
+| /altoromutual/bank/doTransfer | PATCH | | |
+| /altoromutual/bank/doTransfer | DELETE | | |
+| /altoromutual/bank/doTransfer | HEAD | 200 | Empty response body; transfer execution unverified |
+| /altoromutual/bank/doTransfer | OPTIONS | | |
+| /altoromutual/bank/doTransfer | TRACE | | |
+| /altoromutual/bank/doTransfer | CONNECT | | |
+| /altoromutual/bank/doTransfer | INVALID | | |
+
+| /altoromutual/bank/showAccount | GET (Baseline) | 200 | Account retrieval functionality supported |
+| /altoromutual/bank/showAccount | POST | 200 | Empty response body; no account retrieval functionality observed |
+| /altoromutual/bank/showAccount | PUT | | |
+| /altoromutual/bank/showAccount | PATCH | | |
+| /altoromutual/bank/showAccount | DELETE | | |
+| /altoromutual/bank/showAccount | HEAD | | |
+| /altoromutual/bank/showAccount | OPTIONS | | |
+| /altoromutual/bank/showAccount | TRACE | | |
+| /altoromutual/bank/showAccount | CONNECT | | |
+| /altoromutual/bank/showAccount | INVALID | | |
+
+| /altoromutual/doLogin | POST (Baseline) | 302 | Redirect to main.js |
+| /altoromutual/doLogin | GET | 302 | Redirect to index.jsp; login parameters not confirmed to be processed |
+| /altoromutual/doLogin | PUT | 405 | |
+| /altoromutual/doLogin | PATCH | 501 | Method [PATCH] is not implemented by this Servlet for this URI |
+| /altoromutual/doLogin | DELETE | 405 | |
+| /altoromutual/doLogin | HEAD | 302 | Redirect to index.jsp; no response body |
+| /altoromutual/doLogin | OPTIONS | 200 | Returns Allow header: GET, HEAD, POST, OPTIONS |
+| /altoromutual/doLogin | TRACE | 405 | |
+| /altoromutual/doLogin | CONNECT | 501 | HTTP requests using the CONNECT method are not supported |
+| /altoromutual/doLogin | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
+
 
 #### <li> Data Format Enumeration / Fuzzing</li>
 
-| Endpoints | Data Format Enumeration / Fuzzing Results| 
-|---|---|
-| /altoromutual/bank/doTransfer | When the request body is submitted in JSON format (application/json), the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces. |
-| /altoromutual/bank/doTransfer | When the request body is submitted in Multipart Form format, the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces. |
-| /altoromutual/bank/doTransfer | When the Content-Type is changed to text/plain while retaining the URL-encoded request body, the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces. |
-| /altoromutual/bank/doTransfer | When the Content-Type header is missing, empty, or invalid, the application returns HTTP 500 with a NumberFormatException, exposing detailed Java stack traces.|
-| /altoromutual/bank/doTransfer | The endpoint handles uppercase and mixed-case variations of application/x-www-form-urlencoded consistently, returning HTTP 200 and reporting successful fund transfers. |
+Perform data format enumeration and fuzzing by systematically testing alternative request body formats, Content-Type header variations, and character encodings.
 
+Analyze HTTP responses and actual application behavior to identify unexpectedly supported data formats, inconsistent
+request parsing, improper input validation, and potential security issues.
 
-| Charset	| HTTP Status	| Application Behavior |
-|---|---|---|
-| UTF-8	| 200	| Transfer success reported |
-| ISO-8859-1	| 200	| Transfer success reported |
-| US-ASCII	| 200	| Transfer success reported |
-| UTF-16	| 500	| NumberFormatException |
+Manually verify anomalous behavior and document the results.
 
+**Endpoint:** POST /altoromutual/bank/doTransfer
 
-|Test Case	|Charset	|HTTP Status	|Application Behavior|
-|---|---|---|---|
-|Unknown Charset	|charset=invalid	|200	|Transfer success reported|
-|Empty Charset	|charset=	|200	|Transfer success reported|
-|Numeric Charset	|charset=123	|200	|Transfer success reported|
-|Missing Charset Value	|charset	|200	|Transfer success reported|
-
-|First Content-Type	|Second Content-Type	|HTTP Status	|Result|
-|Form URL-encoded	|Form URL-encoded	|200	|Transfer success reported|
-|Form URL-encoded	|JSON	|200	|Transfer success reported|
-|JSON	| Form URL-encoded|	500	|NumberFormatException|
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/bank/doTransfer | Data Format Fuzzing | URL-Encoded Form (Baseline) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Data Format Fuzzing | JSON | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Data Format Fuzzing | Multipart Form | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Data Format Fuzzing | XML (application/xml) | | |
+| /altoromutual/bank/doTransfer | Data Format Fuzzing | XML (text/xml) | | |
+| /altoromutual/bank/doTransfer | Data Format Fuzzing | Plain Text | | |
+| /altoromutual/bank/doTransfer | Data Format Fuzzing | Binary Data | | |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Missing Content-Type | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Empty Content-Type | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Invalid Content-Type | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Mismatched Content-Type (text/plain with URL-encoded body) | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Uppercase Content-Type | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Mixed-Case Content-Type | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Duplicate Content-Type (Form, Form) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Duplicate Content-Type (Form, JSON) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Content-Type Header Fuzzing | Duplicate Content-Type (JSON, Form) | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | UTF-8 | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | ISO-8859-1 | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | US-ASCII | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | UTF-16 | 500 | NumberFormatException |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | Unknown Charset (charset=invalid) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | Empty Charset (charset=) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | Numeric Charset (charset=123) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | Missing Charset Value (charset) | 200 | Transfer success reported |
+| /altoromutual/bank/doTransfer | Charset Fuzzing | Missing Charset Parameter | | |
 
 <b>Notes</b>
 The endpoint appears to support only application/x-www-form-urlencoded for POST body parameter parsing. All tested alternative content types (application/json, multipart/form-data, text/plain, and application/xml) trigger HTTP 500 errors with a NumberFormatException, exposing detailed Java stack traces.
+
+**Endpoint:** POST /altoromutual/doLogin
+
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/doLogin | Data Format Fuzzing | URL-Encoded Form (Baseline) | | |
+| /altoromutual/doLogin | Data Format Fuzzing | JSON | 302 | Redirect to login.js |
+| /altoromutual/doLogin | Data Format Fuzzing | Multipart Form | 302 | Redirect to login.js |
+| /altoromutual/doLogin | Data Format Fuzzing | XML (application/xml) | | |
+| /altoromutual/doLogin | Data Format Fuzzing | XML (text/xml) | | |
+| /altoromutual/doLogin | Data Format Fuzzing | Plain Text | 302 | Redirect to login.js |
+| /altoromutual/doLogin | Data Format Fuzzing | Binary Data | | |
 
 </ol >
 
@@ -1112,26 +1411,108 @@ Endpoint-Level Authentication Testing Matrix
 | Vertical Privilege Escalation	| User sspeed → Admin-only Account | Denied | Fail |
 | Admin Access	| User Admin → Account jsmith	| Policy-dependent | Fail |
 
+
 <b>Client-Side Authorization Tampering</b>
+
+Unauthorized account access is already possible without
+modifying the `AltoroAccounts` cookie due to the confirmed
+BOLA/IDOR vulnerability.
+
+Therefore, the independent security impact of tampering
+with the `AltoroAccounts` cookie cannot be determined
+through the current black-box authorization tests.
+
+**Status:** Inconclusive
+
+**Follow-up:**
+- Review server-side usage of the `AltoroAccounts` cookie.
+- Retest after remediation of the BOLA/IDOR vulnerability.
+
+</ol> 
 
 </ol>
 
-##### CSRF Protection
 
 ### Phase 5: Input Validation & Injection
+
+**Endpoint:** POST /altoromutual/bank/doTransfer
+
 | Test Case | Application Behavior |
 |---|---|
 | CSRF | Confirmed |
 | IDOR | Confirmed |
 | SQLI | Not Detected  |
 
+**Endpoint:** GET /altoromutual/bank/showAccount
+
+| Test Case | Application Behavior |
+|---|---|
+| IDOR | Confirmed |
+| SQLI | Not Detected  |
+| XSS | Not Detected  |
+| CORS | No Access-Control-Allow-Origin or Access-Control-Allow-Credentials headers were returned when requests were submitted with untrusted origins. No CORS misconfiguration was identified under the tested conditions. |
+| HTTP Parameter Pollution (HPP) | Not Detected |
+| Host Header Injection | Modifying the Host header did not affect the response, suggesting that the endpoint's business logic may not depend on the Host header. No Host Header Injection vulnerability was detected in this test. |
+
+**Tool:** sqlmap
+
+```
+sqlmap -r showAccount.txt -p listAccounts  --level=1  --risk=1  --batch
+sqlmap -r showAccount.txt -p listAccounts  --level=5  --risk=1  --batch  --flush-session
+sqlmap -r showAccount.txt -p listAccounts,AltoroAccounts  --level=2  --risk=1   --batch
+sqlmap -r showAccount.txt -p AltoroAccounts  --base64=AltoroAccounts  --level=2  --risk=1 --batch
+```
+
+| Injection Point | Location | Result 
+|---|---|---|
+| listAccounts | Query Parameter | Not Detected |
+| AltoroAccounts | Cookie | Not Detected |
+| AltoroAccounts (Base64-aware) | Cookie | Not Detected |
+
+**Endpoint:** POST /altoromutual/doLogin
+
+| Test Case | Application Behavior |
+|---|---|
+| SQLI | Confirmed  |
+| XSS | Not Detected |
+| Username Enumeration | Not Detected |
+| Authentication Bypass | Confirmed |
+| Rate Limiting Missing | Confirmed |
+| Account Lockout Missing | Confirmed |
+
+```
+sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
+```
+
+
+**Conclusion:**
+
+No SQL injection vulnerabilities were detected through automated testing of the identified injection points.
+
+
 
 ### Phase 6: Business Logic & Workflow
+
+#### 6.1 Endpoint-Level Business Logic Testing
+
+
+**Endpoint:** GET /altoromutual/bank/doTransfer
 
 | Test Case | Application Behavior |
 |---|---|
 | Race Condition | Confirmed |
 | Workflow Bypass | N/A - No mandatory multi-step workflow or intermediate business state identified. |
+
+**Endpoint:** GET /altoromutual/bank/showAccount
+
+Not Applicable
+
+
+**Endpoint:** POST /altoromutual/doLogin
+
+Not Applicable - No additional endpoint-specific business logic or multi-step workflow was identified. Authentication-related business rules are covered under Authentication Testing.
+
+#### 6.2 Cross-Endpoint Business Logic & Workflow Testing
 
 
 ### Phase 7: Validation & Reporting

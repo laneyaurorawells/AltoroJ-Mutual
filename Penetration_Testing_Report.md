@@ -195,7 +195,9 @@ identify the affected environments, and state the top remediation priority. -->
 
 <!-- Duplicate the following section for each confirmed vulnerability. Keep unconfirmed candidates in the draft tracker in Appendix A. -->
 
-### Finding: Sensitive State-Changing Operation Accessible via GET Method
+<ol type="1">
+
+### <li>Finding: Sensitive State-Changing Operation Accessible via GET Method</li>
 
 **Severity:** Medium (Provisional)
 
@@ -245,7 +247,7 @@ history, server logs, and intermediary systems.
 
 ---
 
-### Finding: Cross-Site Request Forgery (CSRF) in Fund Transfer Function
+### <li>Finding: Cross-Site Request Forgery (CSRF) in Fund Transfer Function</li>
 
 **Severity:** High
 
@@ -311,7 +313,7 @@ An attacker can force an authenticated victim to unknowingly transfer funds betw
 
 ---
 
-### Finding: IDOR via Client-Controlled Account Cookie
+### <li>Finding: IDOR via Client-Controlled Account Cookie</li>
 
 **Severity:** Critical (Provisional)
 
@@ -323,23 +325,16 @@ An attacker can force an authenticated victim to unknowingly transfer funds betw
 
 #### Description
 
-The application stores the authenticated user's bank account
-information, including account identifiers, account types,
-and balances, in a client-side cookie (`AltoroAccounts`).
+The application stores the authenticated user's bank account information, including account identifiers, account types, and balances, in a client-side cookie (`AltoroAccounts`).
 
-The cookie is Base64-encoded without apparent integrity
-protection. The server appears to trust the account list
-contained in this cookie instead of validating account
-ownership against the authenticated user's identity.
+The cookie is Base64-encoded without apparent integrity protection. The server appears to trust the account list
+contained in this cookie instead of validating account ownership against the authenticated user's identity.
 
-By modifying the cookie to include another user's account
-identifier, an authenticated attacker may bypass account
+By modifying the cookie to include another user's account identifier, an authenticated attacker may bypass account
 ownership validation and initiate unauthorized fund transfers.
 
-This violates the fundamental access control principle
-that authorization decisions must be enforced server-side
-on every request, independently of client-controlled data
-(OWASP Top 10 A01:2021 – Broken Access Control).
+This violates the fundamental access control principle that authorization decisions must be enforced server-side
+on every request, independently of client-controlled data (OWASP Top 10 A01:2021 – Broken Access Control).
 
 #### Evidence / Proof of Concept
 
@@ -386,18 +381,14 @@ integrity of financial transactions.
 
 #### Remediation
 
-- Validate account ownership server-side against the
-  authenticated user's identity on every transfer request.
-- Never use client-controlled cookies as the authoritative
-  source for authorization decisions.
-- Reject unauthorized account operations using a
-  deny-by-default approach.
-- Remove unnecessary sensitive account information from
-  client-side cookies.
+- Validate account ownership server-side against the authenticated user's identity on every transfer request.
+- Never use client-controlled cookies as the authoritative source for authorization decisions.
+- Reject unauthorized account operations using deny-by-default approach.
+- Remove unnecessary sensitive account information from client-side cookies.
 
 ---
 
-### Finding: Information Disclosure via Improper Error Handling
+### <li>Finding: Information Disclosure via Improper Error Handling</li>
 
 **Severity:** Low
 
@@ -421,7 +412,7 @@ stack trace.
 Submitting `transferAmount=abc` triggers the following
 error:
 
-```text
+```java
 java.lang.NumberFormatException: For input string: "abc"
 java.lang.Double.parseDouble(Double.java:538)
 java.lang.Double.valueOf(Double.java:502)
@@ -443,7 +434,7 @@ code line numbers, which could facilitate further attacks.
 - Log detailed stack traces server-side only.
 
 
-### Finding: Race Condition in Fund Transfer Leading to Double-Spending
+### <li>Finding: Race Condition in Fund Transfer Leading to Double-Spending</li>
 
 **Severity:** Critical
 
@@ -463,7 +454,7 @@ This violates the fundamental requirement that financial transactions affecting 
 
 Two identical requests were constructed in Burp Suite (Repeater "Group" / parallel send), both specifying:
 
-```
+```text
 fromAccount=800003
 toAccount=800002
 transferAmount=<800003's current full balance>
@@ -485,7 +476,7 @@ This allows an attacker to withdraw significantly more than an account's actual 
 
 ---
 
-### Finding: Potential Session Fixation Due to Missing Session ID Rotation
+### <li>Finding: Potential Session Fixation Due to Missing Session ID Rotation</li>
 
 **Category:** Authentication & Session Management
 
@@ -522,7 +513,7 @@ session fixation and session hijacking risks.
 
 ---
 
-### Finding: Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access
+### <li>Finding: Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access</li>
 
 **Severity:** High
 
@@ -622,6 +613,407 @@ The vulnerability requires only a valid authenticated session and knowledge of a
   authorization data manipulation.
 
 ---
+
+### <li>Finding: Exposure of Unmasked Credit Card Numbers</li>
+
+**Severity:** Low (Preliminary)
+
+**Affected Endpoint:** GET /altoromutual/bank/showAccount
+
+**CWE:** CWE-201: Insertion of Sensitive Information Into Sent Data
+
+#### Description
+
+The application exposes full credit card numbers in the
+account selection dropdown menu and the corresponding
+HTTP response body.
+
+Although displaying available accounts is a legitimate
+business requirement, exposing full credit card numbers
+for account selection is unnecessary.
+
+The application should mask credit card numbers on the
+server side and use internal account identifiers for
+account selection.
+
+#### Remediation
+
+- Mask credit card numbers on the server side, displaying
+  only the last four digits.
+- Use internal account identifiers instead of full credit
+  card numbers as dropdown option values.
+- Ensure full credit card numbers are not unnecessarily
+  included in the HTTP response body or client-side cookies.
+
+---
+
+### <li>Finding: Improper Monetary Input Validation Allows NaN Transfer Amounts</li>
+
+**Severity:** Medium (Preliminary)
+
+**Affected Endpoint:** POST /altoromutual/bank/doTransfer
+
+**Affected Parameter:** transferAmount
+
+**CWE:**
+- CWE-20: Improper Input Validation
+
+**OWASP WSTG Reference:**
+- WSTG-BUSL-01: Test Business Logic Data Validation
+
+#### Description
+
+The application fails to properly validate special floating-point
+values supplied to the `transferAmount` parameter.
+
+When `NaN` (Not a Number) is submitted as the transfer amount,
+the application accepts the input and returns a successful
+transfer message instead of rejecting the invalid monetary value.
+
+NaN exhibits unusual comparison and arithmetic behavior,
+which may allow it to bypass conventional numeric range
+validation and compromise financial data integrity.
+
+**Request:**
+```http
+POST /altoromutual/bank/doTransfer
+
+Content-Type: application/x-www-form-urlencoded
+
+fromAccount=800003&toAccount=800002&transferAmount=NaN&transfer=Transfer+Money
+```
+**Response:**
+```http
+HTTP 200 OK
+
+NaN was successfully transferred from Account 800003 into Account 800002 at 12/7/26 9:42 AM.
+```
+**Special Numeric Value Testing Results:**
+
+| Payload | HTTP Status | Application Behavior |
+|---|---|---|
+| NaN | 200 | Transfer success reported |
+| Infinity | 200 | Transaction failed |
+| -Infinity | 200 | Transfer amount is invalid |
+
+#### Impact
+
+If the invalid monetary value is persisted or used in
+subsequent financial calculations, it may result in:
+
+- Bypass of monetary amount validation.
+- Corruption of source and destination account balances.
+- Invalid financial transaction records.
+- Disruption of subsequent financial operations.
+- Compromise of financial data integrity.
+
+Actual account balance corruption and transaction persistence require further validation.
+
+#### Remediation
+
+- Reject non-finite numeric values, including NaN, Infinity, and -Infinity, before performing financial operations.
+- Use BigDecimal instead of floating-point data types for monetary calculations.
+- Enforce server-side validation of monetary values, including allowed range, precision, and business constraints.
+- Add regression tests covering special numeric values.
+
+#### Validation Status
+
+Acceptance of NaN and the successful transfer response have been confirmed.
+
+Actual transaction execution and financial data corruption are pending further validation.
+
+---
+
+### <li>Finding: SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access</li>
+
+**Severity:** Critical
+
+**Affected Endpoint:** `POST /altoromutual/doLogin`
+
+**Affected Parameter:** `uid`
+
+**CWE:** CWE-89 (Improper Neutralization of Special Elements used in an SQL Command), CWE-287 (Improper Authentication)
+
+**OWASP WSTG Reference:** WSTG-INPV-05 (Testing for SQL Injection), WSTG-ATHN-04 (Testing for Bypassing Authentication Schema)
+
+#### Description
+
+The `doLogin` endpoint is vulnerable to SQL Injection through the user-controlled `uid` parameter. The application fails to properly separate user-supplied input from SQL query logic during the authentication process.
+
+By injecting SQL syntax into the username parameter, an attacker can manipulate the intended SQL query logic and bypass password verification.
+
+Boolean-Based Blind SQL Injection was initially detected using sqlmap. Subsequent manual validation confirmed that the vulnerability could be exploited to bypass authentication and successfully log in as an administrator without providing the correct administrator password.
+
+This vulnerability compromises the application's authentication mechanism and allows unauthorized access to privileged user accounts.
+
+#### Evidence / Proof of Concept
+
+**Automated Vulnerability Detection**
+
+The following sqlmap command was executed against the captured login request:
+
+```bash
+sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
+```
+
+sqlmap returned the following results:
+
+```text
+Parameter: uid (POST)
+    Type: boolean-based blind
+    Title: AND boolean-based blind - WHERE or HAVING clause
+    Payload: uid=jsmith' AND 9977=9977 AND 'PFtW'='PFtW&passw=demo1234&btnSubmit=Login
+```
+
+The automated testing identified the `uid` parameter as vulnerable to Boolean-Based Blind SQL Injection.
+
+**Manual Vulnerability Validation**
+
+The vulnerability was subsequently validated manually by injecting SQL syntax into the `uid` parameter and supplying an incorrect password.
+
+The following parameter values were used:
+
+| Parameter | Test Input |
+|---|---|
+| uid | `admin' OR '1--` |
+| passw | `test` |
+| btnSubmit | `Login` |
+
+The following result was observed:
+
+| Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| SQL Injection-Based Authentication Bypass | Authentication Denied | Successfully Authenticated as admin | Fail |
+
+**The application successfully authenticated the tester as an administrator without requiring the correct administrator password.**
+
+Expected behavior: the server should treat user-supplied credentials strictly as data, prevent modification of SQL query logic, and reject authentication attempts containing invalid credentials.
+
+#### Impact
+
+An attacker can exploit the SQL Injection vulnerability to bypass the application's authentication mechanism and gain unauthorized access to an administrator account.
+
+This vulnerability compromises the application's authentication security boundary and potentially undermines the confidentiality, integrity, and availability of application resources and underlying data.
+
+Potential consequences include:
+
+- Authentication bypass without valid credentials.
+- Unauthorized access to administrator accounts.
+- Unauthorized access to sensitive customer and financial information.
+- Unauthorized execution of privileged administrative functions.
+- Unauthorized modification of user accounts and application data.
+- Potential unauthorized database access and manipulation, depending on database permissions and supported injection techniques.
+- Increased privacy, regulatory, and compliance risks for financial applications.
+
+The demonstrated authentication bypass does not require knowledge of the correct administrator password.
+
+#### Remediation
+
+**Required Fix**
+
+- Replace dynamically constructed SQL queries with parameterized queries using Java `PreparedStatement`.
+- Ensure that user-supplied credentials are treated strictly as data rather than executable SQL syntax.
+- Ensure that authentication succeeds only after valid credentials have been securely verified.
+
+**Recommended Security Improvements**
+
+- Apply parameterized queries consistently throughout the application.
+- Enforce the principle of least privilege for database accounts used by the application.
+- Implement appropriate server-side input validation as an additional defense-in-depth measure.
+- Prevent disclosure of database error messages and internal implementation details.
+
+**Regression Testing**
+
+- Add automated SQL Injection regression tests covering both username and password parameters.
+- Verify that authentication attempts containing SQL Injection payloads and invalid credentials are rejected.
+- Verify that legitimate authentication requests with valid credentials continue to function correctly.
+- Verify that failed authentication attempts do not establish authenticated or privileged sessions.
+
+---
+
+### <li>Finding: Missing Rate Limiting on Login Endpoint</li>
+
+**Severity:** Medium
+
+**Affected Endpoint:** `POST /altoromutual/doLogin`
+
+**Affected Parameter:** `uid`, `passw`
+
+**CWE:** CWE-307 (Improper Restriction of Excessive Authentication Attempts)
+
+**OWASP WSTG Reference:** WSTG-ATHN-03 (Testing for Weak Lock Out Mechanism)
+
+#### Description
+
+The application's login endpoint does not appear to implement effective rate limiting to restrict repeated authentication attempts.
+
+During security testing, approximately 10,000 login requests were submitted to the `doLogin` endpoint using Burp Suite Intruder.
+
+All requests received HTTP 302 responses redirecting to `login.jsp`. No observable rate-limiting mechanisms, such as HTTP 429 responses, CAPTCHA challenges, request throttling, or temporary request blocking, were triggered during testing.
+
+This indicates that the application may allow attackers to submit a large number of authentication requests without effective request frequency restrictions.
+
+Approximately 10,000 password attempts were submitted against the same username (jsmith).
+
+The following results were observed:
+| Test Case	| Expected Result	| Actual Result	| Status |
+|---|---|---|---|
+|Repeated Login Attempts |	Requests should be rate-limited	All requests received | HTTP 302 |	Fail |
+|Excessive Authentication Requests	| Temporary request restriction	| No observable restriction	| Fail |
+|Rate Limit Enforcement	| HTTP 429 or equivalent restriction |	No observable rate limiting	| Fail |
+
+All tested requests returned HTTP 302 responses with consistent response lengths. No observable rate-limiting behavior was identified.
+
+#### Evidence / Proof of Concept
+
+**Automated Testing Using Burp Suite Intruder**
+
+The following endpoint was tested:
+
+```http
+POST /altoromutual/doLogin HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+
+uid=jsmith&passw=§password§&btnSubmit=Login
+```
+
+#### Impact
+An attacker may exploit the absence of effective rate limiting to automate large volumes of login attempts against user accounts.
+
+**Potential consequences include:**
+
+- Increased exposure to automated brute-force attacks.
+- Increased exposure to password guessing attacks.
+- Increased risk of credential stuffing attacks.
+- Unauthorized account access if weak or reused passwords are discovered.
+- Increased resource consumption caused by excessive authentication requests.
+
+
+
+#### Remediation
+**Required Fix**
+
+- Implement server-side rate limiting on the login endpoint.
+- Restrict the number of authentication attempts within a configurable time window.
+- Apply rate limiting based on multiple factors, including source IP address and account identifier.
+- Return HTTP 429 Too Many Requests when request limits are exceeded.
+
+**Recommended Security Improvements**
+
+- Implement progressive delays after repeated failed authentication attempts.
+- Introduce CAPTCHA or additional verification when suspicious login activity is detected.
+- Monitor and log repeated authentication failures.
+- Ensure that rate-limiting controls cannot be easily bypassed by manipulating request parameters or Session identifiers.
+
+**Regression Testing**
+
+- Verify that repeated login requests trigger the configured rate limits.
+- Verify that requests exceeding the configured threshold are temporarily restricted.
+- Verify that legitimate users can still authenticate normally.
+- Verify that rate-limiting controls work consistently across different sessions.
+
+---
+
+
+### <li>Finding: Missing Account Lockout Mechanism</li>
+
+**Severity:** Medium
+
+**Affected Endpoint:** `POST /altoromutual/doLogin`
+
+**Affected Parameters:** `uid`, `passw`
+
+**CWE:** CWE-307 (Improper Restriction of Excessive Authentication Attempts)
+
+**OWASP WSTG Reference:** WSTG-ATHN-03 (Testing for Weak Lock Out Mechanism)
+
+#### Description
+
+The `doLogin` endpoint does not enforce an effective account lockout mechanism after repeated authentication failures.
+
+During testing, 10,000 password guessing attempts were performed against the same user account by keeping the `uid` parameter fixed and fuzzing the `passw` parameter.
+
+The application continued to accept authentication attempts without locking the targeted account.
+
+The absence of an effective account lockout mechanism may allow an attacker to perform repeated password guessing attacks against user accounts, potentially resulting in unauthorized account access.
+
+#### Evidence / Proof of Concept
+
+**Automated Password Fuzzing**
+
+Password fuzzing was performed using Burp Suite Intruder against the captured login request.
+
+The following parameter configuration was used:
+
+| Parameter | Test Input |
+|---|---|
+| uid | `jSmith` (Fixed) |
+| passw | Password wordlist (10,000 payloads) |
+| btnSubmit | `Login` |
+
+The following HTTP request was used as the basis for password fuzzing:
+
+```http
+POST /altoromutual/doLogin HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Cookie: JSESSIONID=[REDACTED]
+
+uid=jSmith&passw=§1234§&btnSubmit=Login
+```
+The passw parameter was configured as the payload position, while the username remained unchanged throughout the test.
+
+No account lockout was observed after 10,000 password guessing attempts against the same user account.
+
+Expected behavior: the server should implement effective controls to restrict excessive authentication attempts and prevent automated password guessing attacks.
+
+#### Impact
+The absence of an effective account lockout mechanism may allow an attacker to repeatedly submit password guesses against targeted user accounts.
+
+Without compensating security controls, such as rate limiting or progressive authentication delays, this weakness increases the likelihood of successful brute-force and dictionary attacks.
+
+**Potential consequences include:**
+- Automated brute-force attacks against user accounts.
+- Dictionary attacks targeting weak or commonly used passwords.
+- Increased risk of unauthorized account access.
+- Potential compromise of privileged administrator accounts.
+- Unauthorized access to sensitive customer and financial information following successful account compromise.
+- Unauthorized execution of financial transactions following successful account compromise.
+- Increased privacy, regulatory, and compliance risks for financial applications.
+The likelihood of successful account compromise depends on password strength and the effectiveness of other authentication security controls.
+
+#### Remediation
+
+**Required Fix**
+- Implement server-side restrictions on excessive failed authentication attempts.
+- Enforce appropriate rate limiting on the authentication endpoint.
+- Implement temporary account lockout or progressive authentication delays after repeated failed login attempts.
+- Ensure that authentication attempt restrictions cannot be bypassed simply by establishing a new session.
+- Implement secure account recovery mechanisms to prevent account lockout from becoming a denial-of-service vector.
+
+**Recommended Security Improvements**
+- Implement multi-factor authentication (MFA), particularly for privileged accounts.
+- Implement risk-based authentication controls.
+- Enforce strong password policies and prevent the use of commonly compromised passwords.
+- Monitor and log repeated authentication failures.
+- Generate security alerts when suspicious authentication activity is detected.
+- Consider CAPTCHA or additional verification challenges when suspicious activity is identified.
+- Apply authentication attempt restrictions using appropriate account-based and source-based controls.
+
+**Regression Testing**
+- Add automated regression tests covering repeated failed authentication attempts.
+- Verify that excessive authentication attempts trigger the configured security controls.
+- Verify that authentication attempt restrictions remain effective across different sessions.
+- Verify that temporary account lockout or authentication delays function according to the configured security policy.
+- Verify that legitimate users can recover access through secure account recovery mechanisms.
+- Verify that authentication restrictions do not introduce unnecessary account denial-of-service risks.
+- Verify that suspicious authentication activity is properly logged and monitored.
+- Verify that legitimate authentication requests with valid credentials continue to function correctly under normal conditions.
+
+---
+
+</ol>
 
 ## 9. Remediation Roadmap
 
