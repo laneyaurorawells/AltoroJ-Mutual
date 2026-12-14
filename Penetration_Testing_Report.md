@@ -809,27 +809,20 @@ The vulnerability requires only a valid authenticated session and knowledge of a
 
 **Required Fix**
 
-- Enforce server-side object-level authorization for every
-  request to the `showAccount` endpoint. Verify that the
-  authenticated user owns the requested bank account or
-  has been explicitly granted permission to access it.
-- Derive user identity and permissions from trusted
-  server-side data rather than client-controlled
-  parameters or cookies.
+- Enforce server-side object-level authorization for every request to the `showAccount` endpoint. Verify that the
+  authenticated user owns the requested bank account or has been explicitly granted permission to access it.
+- Derive user identity and permissions from trusted server-side data rather than client-controlled parameters or cookies.
 
 **Recommended Security Improvements**
 
-- Consider implementing a centralized, deny-by-default
-  authorization mechanism or authorization-scoped
+- Consider implementing a centralized, deny-by-default authorization mechanism or authorization-scoped
   database queries.
-- Reject unauthorized requests with an appropriate
-  HTTP response, such as `403 Forbidden` or
+- Reject unauthorized requests with an appropriate HTTP response, such as `403 Forbidden` or
   `404 Not Found`, without disclosing protected data.
 
 **Regression Testing**
 
-- Add automated authorization regression tests covering
-  cross-user access, cross-role access, and client-side
+- Add automated authorization regression tests covering cross-user access, cross-role access, and client-side
   authorization data manipulation.
 
 ---
@@ -858,12 +851,9 @@ account selection.
 
 #### Remediation
 
-- Mask credit card numbers on the server side, displaying
-  only the last four digits.
-- Use internal account identifiers instead of full credit
-  card numbers as dropdown option values.
-- Ensure full credit card numbers are not unnecessarily
-  included in the HTTP response body or client-side cookies.
+- Mask credit card numbers on the server side, displaying only the last four digits.
+- Use internal account identifiers instead of full credit card numbers as dropdown option values.
+- Ensure full credit card numbers are not unnecessarily included in the HTTP response body or client-side cookies.
 
 ---
 
@@ -1232,6 +1222,623 @@ The likelihood of successful account compromise depends on password strength and
 - Verify that legitimate authentication requests with valid credentials continue to function correctly under normal conditions.
 
 ---
+
+
+### <li>Finding: Reflected Cross-Site Scripting (XSS) in Feedback Submission Function</li>
+
+**Severity:** Medium (Preliminary)
+
+**Affected Endpoint:** `POST /altoromutual/sendFeedback`
+
+**Vulnerable Parameters:** `name`, `email_addr`
+
+**CWE:** CWE-79 (Improper Neutralization of Input During Web Page Generation)
+
+**OWASP WSTG Reference:** WSTG-INPV-01 (Testing for Reflected Cross Site Scripting)
+
+**OWASP Top 10:** A03:2021 — Injection
+
+#### Description
+
+The feedback submission functionality is vulnerable to Reflected Cross-Site Scripting (XSS) due to insufficient output encoding of user-controlled input.
+
+The application accepts user-supplied values through the `name` and `email_addr` parameters and reflects them in the feedback acknowledgment response without adequately neutralizing HTML or JavaScript content.
+
+As a result, malicious input can be interpreted as executable JavaScript rather than plain text by the browser.
+
+This violates the security requirement that untrusted user input must be appropriately encoded according to its output context before being rendered in a web page.
+
+#### Evidence / Proof of Concept
+
+A legitimate feedback submission request was used as the baseline for testing.
+
+XSS testing was performed independently against the `name` and `email_addr` parameters while keeping the remaining request parameters unchanged.
+
+The following results were observed:
+
+| Test Case | Vulnerable Parameter | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| Reflected XSS | `name` | User input rendered as plain text without JavaScript execution | JavaScript successfully executed in the browser | Fail |
+| Reflected XSS | `email_addr` | User input rendered as plain text without JavaScript execution | JavaScript successfully executed in the browser | Fail |
+
+**JavaScript execution was successfully verified through both the `name` and `email_addr` parameters.**
+
+##### Evidence 1: Reflected XSS via the `name` Parameter
+
+<b>Request</b>
+```http
+POST /altoromutual/sendFeedback HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+
+cfile=comments.txt&name=<img+src=1+onerror=alert(1)>&email_addr=gbshanshan@gmail.com&subject=test+subject&comments=test+question&submit=+Submit+
+```
+
+<b>Response</b>
+```http
+	 
+		 <p>Thank you for your comments, <img src=1 onerror=alert(1)>.  They will be reviewed by our Customer Service staff and given the full attention that they deserve. 
+		  
+			 Our reply will be sent to your email: gbshanshan@gmail.com
+		
+		</p>
+```
+
+![alt text](./images/image-1.png)
+
+##### Evidence 2: Reflected XSS via the `email_addr` Parameter
+<b>Request</b>
+```http
+POST /altoromutual/sendFeedback HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+
+cfile=comments.txt&name=jonh+smith&email_addr=<svg><animate+onbegin=alert(1)+attributeName=x+dur=1s>&subject=test+subject&comments=test+question&submit=+Submit+
+```
+
+<b>Response</b>
+```http
+	<div class="fl" style="width: 99%;">
+		
+		 <h1>Thank You</h1>
+		 
+		 <p>Thank you for your comments, jonh smith.  They will be reviewed by our Customer Service staff and given the full attention that they deserve. 
+		 
+			However, the email you gave is incorrect (<svg><animate onbegin=alert(1) attributename=x dur=1s>) and you will not receive a response.
+		
+		</p>
+		
+		</div>
+    </td>	
+</div>
+```
+
+![alt text](./images/reflected_xss_email.png)
+
+Expected behavior: the application should render user-supplied values as non-executable text by applying appropriate context-aware output encoding.
+
+#### Impact
+
+The vulnerability allows user-controlled JavaScript to execute within the application's origin.
+
+If an attacker successfully induces a victim to submit a crafted feedback request, malicious JavaScript could execute within the victim's browser security context.
+
+Potential consequences include:
+
+- Unauthorized actions within a victim's authenticated session.
+- Unauthorized access to sensitive information accessible through client-side scripts.
+- Manipulation of application content and user interface elements.
+- Credential phishing through deceptive forms or application content.
+- Redirection of users to malicious websites.
+- Potential compromise of the confidentiality and integrity of user data.
+
+Given the financial nature of the application, successful exploitation against an authenticated user could potentially expose sensitive financial information or facilitate unauthorized banking operations.
+
+JavaScript execution has been confirmed. However, victim-side exploitation, sensitive data disclosure, and unauthorized banking operations have not been independently demonstrated.
+
+#### Remediation
+
+**Required Fix**
+
+- Apply context-aware output encoding to all user-controlled data before rendering it in HTML responses.
+- Ensure that the `name` and `email_addr` parameters are safely encoded when displayed on the feedback acknowledgment page.
+- Avoid directly embedding untrusted input into executable HTML or JavaScript contexts.
+
+**Recommended Security Improvements**
+
+- Implement server-side input validation based on the expected format, length, and business requirements of each parameter.
+- Apply consistent output encoding across all feedback-related pages and other application components that render user-controlled data.
+- Consider implementing a restrictive Content Security Policy (CSP) as an additional defense-in-depth measure.
+- Use established security libraries or templating mechanisms that support automatic output encoding.
+
+**Regression Testing**
+
+- Add automated XSS regression tests covering both the `name` and `email_addr` parameters.
+- Verify that HTML and JavaScript content is rendered as non-executable text.
+- Verify that encoded and Unicode input cannot bypass output encoding controls.
+- Ensure that legitimate feedback submissions continue to function correctly after remediation.
+
+--- 
+
+
+### <li>Finding: Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function</li>
+
+**Severity:** High (Preliminary)
+
+**Affected Endpoints:**
+
+- `POST /altoromutual/sendFeedback` — Injection Point
+- `GET /altoromutual/admin/feedbackReview.jsp` — Execution Point
+
+**Vulnerable Parameters:** `name`, `email_addr`
+
+**Affected Source Files:**
+
+- `OperationsUtil.java`
+- `WebContent/admin/feedbackReview.jsp`
+- `WebContent/WEB-INF/app.properties`
+
+**CWE:** CWE-79 (Improper Neutralization of Input During Web Page Generation)
+
+**OWASP WSTG Reference:** WSTG-INPV-02 (Testing for Stored Cross Site Scripting)
+
+**OWASP Top 10:** A03:2021 — Injection
+
+**Status:** Confirmed
+
+**Prerequisite:** Feedback retention must be enabled through the `enableFeedbackRetention` configuration property.
+
+#### Description
+
+The customer feedback submission and administrative feedback review functionality is vulnerable to Stored Cross-Site
+Scripting (XSS).
+
+When feedback retention is enabled, user-controlled input submitted through the `name` and `email_addr` parameters is persisted in the application database.
+
+The administrative feedback review page subsequently retrieves and renders the stored feedback data without appropriate context-aware HTML output encoding.
+
+As a result, malicious JavaScript stored in the database can execute when an administrator accesses the feedback review page.
+
+Unlike Reflected XSS, this vulnerability does not require the victim to submit a crafted request. The malicious content is persisted by the application and subsequently executed when the affected page is rendered.
+
+#### Source Code Analysis
+
+Security-focused source code review was performed to trace the feedback data flow from user input to database persistence and subsequent HTML rendering.
+
+**1. Feedback Persistence — `OperationsUtil.java`**
+
+Source code review identified that the feedback submission function stores user-controlled feedback data in the database when `enableFeedbackRetention` is enabled.
+
+Although SQL escaping is applied to user-controlled input, SQL escaping does not provide protection against XSS.
+
+The stored data remains untrusted and must be appropriately encoded when subsequently rendered in an HTML context.
+
+```java
+	public static String sendFeedback(String name, String email,
+			String subject, String comments) {
+		
+		if (ServletUtil.isAppPropertyTrue("enableFeedbackRetention")) {
+			email = StringEscapeUtils.escapeSql(email);
+			subject = StringEscapeUtils.escapeSql(subject);
+			comments = StringEscapeUtils.escapeSql(comments);
+
+			long id = DBUtil.storeFeedback(name, email, subject, comments);
+			return String.valueOf(id);
+		}
+
+		return null;
+	}
+```
+
+**2. Unsafe HTML Rendering — `admin/feedbackReview.jsp`**
+
+The administrative feedback review page retrieves store feedback data and directly embeds user-controlled values within HTML table cells (`<td></td>`) without appropriate HTML output encoding.
+
+This allows stored HTML and JavaScript content to be interpreted by the browser rather than rendered as non-executable text.
+
+```jsp
+<% if (ServletUtil.isAppPropertyTrue("enableFeedbackRetention")){%>
+		<br><br>
+		<h1>Customer feedback submissions</h1>
+		<p>
+		<% 
+		
+		ArrayList<Feedback> feedbackDetails = ServletUtil.getAllFeedback();
+		
+		for (int i=0; i<feedbackDetails.size();i++){
+			
+		%>
+			<table border=0>
+			  <tr>
+			    <td align=right>Feedback ID:</td>
+			    <td valign=top><%=feedbackDetails.get(i).getFeedbackID() %></td>
+			  </tr>
+			  <tr>
+			    <td align=right>Customer Name:</td>
+			    <td valign=top><%=feedbackDetails.get(i).getName() %></td>
+			  </tr>
+			  <tr>
+			    <td align=right>Customer Email Address:</td>
+			    <td valign=top><%=feedbackDetails.get(i).getEmail() %></td>
+			  </tr>
+			  <tr>
+			    <td align=right>Customer Subject:</td>
+			    <td valign=top><%=feedbackDetails.get(i).getSubject() %></td>
+			  </tr>
+			  <tr>
+			    <td align=right valign=top>Customer Question/Comment:</td>
+			    <td><%=feedbackDetails.get(i).getMessage()%></td>
+			  </tr>
+			</table>
+			<hr>
+		<% } %>
+		</p>
+		<% } %>
+```
+
+**3. Configuration Dependency — `app.properties`**
+
+Both `OperationsUtil.java` and `admin/feedbackReview.jsp` use the `enableFeedbackRetention` configuration property to control feedback retention and review functionality.
+
+The configuration property was identified in:
+
+`WebContent/WEB-INF/app.properties`
+
+Feedback retention was enabled in the local laboratory environment to validate the vulnerability.
+
+```properties
+#### enableFeedbackRetention property turns on AltoroJ functionality to store feedback information in its database
+### This allows for demonstration of persistent XSS attacks.
+#### WARNING: Enabling this function and then running AppScan on AltoroJ will likely trash the database and make AltoroJ unusable
+#### You will need to either manually delete the database every time or enable database.reinitializeOnStart and restart Tomcat
+
+enableFeedbackRetention=true
+```
+
+**4. Vulnerable Data Flow**
+
+User-controlled feedback input
+→ Feedback submission endpoint
+→ OperationsUtil.java
+→ SQL escaping
+→ Database persistence
+→ Administrative feedback review page
+→ Unsafe HTML rendering
+→ JavaScript execution in administrator's browser
+
+#### Root Causes Identified
+
+| Security Control | Status | Observation |
+|---|---|---|
+| SQL Escaping | Present | SQL escaping is applied during feedback processing but does not prevent XSS. |
+| Context-Aware HTML Output Encoding | Missing | Stored user-controlled data is directly rendered within HTML table cells. |
+| Stored Data Trust Boundary | Improperly Handled | Data retrieved from the database is rendered without treating it as untrusted input. |
+| Feedback Retention | Configuration-Dependent | The vulnerable stored feedback functionality is enabled through `enableFeedbackRetention`. |
+
+#### Evidence / Proof of Concept
+
+Stored XSS was validated in the local laboratory environment with feedback retention enabled.
+
+Testing was performed independently against the `name` and `email_addr` parameters.
+
+The submitted feedback was persisted by the application. Subsequent access to the administrative feedback review
+page triggered JavaScript execution.
+
+The following results were observed:
+
+| Test Case | Injection Parameter | Execution Point | Expected Result | Actual Result | Status |
+|---|---|---|---|---|---|
+| Stored XSS | `name` | `/admin/feedbackReview.jsp` | Stored input rendered as non-executable text | JavaScript executed when reviewing stored feedback | Fail |
+| Stored XSS | `email_addr` | `/admin/feedbackReview.jsp` | Stored input rendered as non-executable text | JavaScript executed when reviewing stored feedback | Fail |
+
+**Evidence 1: Stored XSS via the `name` Parameter**
+
+```http
+POST /altoromutual/sendFeedback HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 149
+
+cfile=comments.txt&name=<img+src%3d1+onerror%3dalert(1)>&email_addr=gbshanshan%40gmail.com&subject=test+subject&comments=test+comment&submit=+Submit+
+```
+
+
+![alt text](./images/image-2.png)
+
+**Evidence 2: Stored XSS via the `email_addr` Parameter**
+
+```http
+POST /altoromutual/sendFeedback HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 140
+
+cfile=comments.txt&name=shan+shan&email_addr=<details+open+ontoggle=alert(1)>&subject=test+subject+2&comments=test+comment+2&submit=+Submit+
+```
+
+![alt text](./images/stored_xss_email.png)
+
+**Stored JavaScript execution was successfully verified through both the `name` and `email_addr` parameters when
+accessing the administrative feedback review page.**
+
+Expected behavior: the application should treat all stored user-controlled data as untrusted and apply appropriate context-aware output encoding before rendering it in the administrative interface.
+
+#### Impact
+
+The vulnerability allows malicious JavaScript to be persisted through the customer feedback submission
+functionality and subsequently executed within the administrative interface.
+
+Because the execution point is an administrative page, successful exploitation may affect users with elevated
+application privileges.
+
+Potential consequences include:
+
+- Execution of unauthorized actions within an authenticated administrator's session.
+- Unauthorized access to sensitive information accessible through client-side scripts.
+- Manipulation of administrative interface content.
+- Potential unauthorized execution of privileged administrative operations.
+- Credential phishing through deceptive administrative interface elements.
+- Persistent exposure of administrators to malicious content until the affected feedback records are removed.
+- Potential compromise of the confidentiality and integrity of application resources.
+
+Unlike Reflected XSS, Stored XSS may affect multiple users who subsequently access the affected page without requiring each victim to submit a crafted request.
+
+Given the financial nature of the application and the privileged context of the affected administrative page,
+the potential business impact is significant.
+
+JavaScript execution through stored feedback has been confirmed. Administrator account compromise, sensitive
+data disclosure, and unauthorized administrative operations have not been independently demonstrated.
+
+#### Remediation
+
+**Required Fix**
+
+- Apply context-aware HTML output encoding to all user-controlled feedback data rendered by `admin/feedbackReview.jsp`.
+- Treat data retrieved from the database as untrusted regardless of whether it was previously validated
+  or escaped.
+- Ensure that stored feedback values are rendered as non-executable text.
+- Do not rely on SQL escaping as a defense against XSS.
+
+**Recommended Security Improvements**
+
+- Use established output encoding libraries, such as OWASP Java Encoder.
+- Implement server-side input validation based on the expected format, length, and business requirements of each feedback parameter.
+- Review all JSP pages and other application components that render stored user-controlled data.
+- Implement a restrictive Content Security Policy (CSP) as an additional defense-in-depth measure.
+- Review existing stored feedback records for malicious content and safely remove affected records where necessary.
+- Consider temporarily disabling feedback retention until the underlying vulnerability is remediated.
+
+**Regression Testing**
+
+- Add automated Stored XSS regression tests covering the `name` and `email_addr` parameters.
+- Verify that stored HTML and JavaScript content is rendered as non-executable text on the administrative
+  feedback review page.
+- Verify that output encoding remains effective when feedback retention is enabled.
+- Verify that previously stored untrusted feedback data is safely rendered after remediation.
+- Verify that legitimate feedback submission, persistence, and administrative review functionality continue to operate correctly.
+
+---
+
+### <li>Finding: SQL Injection in Feedback Submission Function</li>
+
+**Severity:** High (Preliminary)
+
+**Affected Endpoint:** `POST /altoromutual/sendFeedback`
+
+**Affected Parameter:** `name`
+
+**CWE:** CWE-89 (Improper Neutralization of Special Elements used in an SQL Command)
+
+**OWASP WSTG Reference:** WSTG-INPV-05 (Testing for SQL Injection)
+
+**OWASP Top 10:** A03:2021 — Injection
+
+**Prerequisite:** Feedback retention must be enabled through the `enableFeedbackRetention` configuration property.
+
+**Status:** SQL Injection confirmed through source code review and server-side log analysis; exploitation impact pending further validation.
+
+#### Description
+
+The feedback submission functionality is vulnerable to SQL Injection through the user-controlled `name` parameter.
+
+The application directly concatenates user-supplied input into a SQL INSERT statement without using parameterized
+queries.
+
+Although SQL escaping is applied to the `email`, `subject`, and `comments` parameters, the `name` parameter is passed
+to the database persistence function without equivalent SQL escaping.
+
+The application catches database exceptions and logs them server-side without returning detailed error messages to the client.
+
+Consequently, the absence of client-visible SQL errors does not indicate that the application is protected against SQL Injection.
+
+#### Source Code Analysis
+
+**1. Inconsistent SQL Escaping — `OperationsUtil.java`**
+
+Location: `OperationsUtil.sendFeedback()` (Lines 119–128)
+
+Source code review identified inconsistent handling of user-controlled feedback parameters.
+
+| Parameter | SQL Escaping |
+|---|---|
+| `name` | Not Applied |
+| `email` | Applied |
+| `subject` | Applied |
+| `comments` | Applied |
+
+```java
+        public static String sendFeedback(String name, String email,
+                        String subject, String comments) {
+
+                if (ServletUtil.isAppPropertyTrue("enableFeedbackRetention")) {
+                        email = StringEscapeUtils.escapeSql(email);
+                        subject = StringEscapeUtils.escapeSql(subject);
+                        comments = StringEscapeUtils.escapeSql(comments);
+
+                        long id = DBUtil.storeFeedback(name, email, subject, comments);
+                        return String.valueOf(id);
+                }
+
+                return null;
+        }
+```
+
+**2. Unsafe SQL Query Construction — `DBUtil.java`**
+
+Location: `DBUtil.storeFeedback()` (Line 524)
+
+The database persistence function constructs a SQL INSERT statement by directly concatenating user-controlled values
+instead of using parameterized queries.
+
+```java
+public static long storeFeedback(String name, String email, String subject, String comments) {
+                try{ 
+                        Connection connection = getConnection();
+                        Statement statement = connection.createStatement();
+                        statement.execute("INSERT INTO FEEDBACK (NAME,EMAIL,SUBJECT,COMMENTS) VALUES ('"+name+"', '"+email+"', '"+subject+"', '"+comments+"')", Statement.RETURN_GENERATED_KEYS);
+                        ResultSet rs= statement.getGeneratedKeys();
+                        long id = -1;
+                        if (rs.next()){
+                                id = rs.getLong(1);
+                        }
+                        return id;
+                } catch (SQLException e){
+                        Log4AltoroJ.getInstance().logError(e.getMessage());
+                        return -1;
+                }
+        }
+
+```
+
+This violates the fundamental security requirement that untrusted input must remain separate from executable SQL query logic.
+
+**3. Vulnerable Data Flow**
+
+User-controlled `name` parameter
+→ FeedbackServlet
+→ OperationsUtil.sendFeedback()
+→ DBUtil.storeFeedback()
+→ Dynamically constructed SQL INSERT statement
+→ Database execution
+
+#### Evidence / Proof of Concept
+
+Testing was performed in the local laboratory environment with feedback retention enabled.
+
+A feedback submission request containing a single quote in the `name` parameter was submitted to the application.
+
+**HTTP Request**
+
+```http
+POST /altoromutual/sendFeedback HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 124
+
+cfile=comments.txt&name=test'&email_addr=gbshanshan@gmail.com&subject=test+subject+2&comments=test+comment+2&submit=+Submit+
+```
+
+**HTTP Response**
+
+The application returned the generic feedback acknowledgment without displaying a database error.
+
+```http
+HTTP/1.1 200 
+
+	<div class="fl" style="width: 99%;">
+		
+		 <h1>Thank You</h1>
+		 
+		 <p>Thank you for your comments, test'.  They will be reviewed by our Customer Service staff and given the full attention that they deserve. 
+		  
+			 Our reply will be sent to your email: gbshanshan@gmail.com
+		
+		</p>
+		
+		<br><br>
+		<h3>Details of your feedback submission</h3>
+		<p>
+		
+		</p>
+		
+```
+
+**Server-Side Log Evidence**
+
+The corresponding database exception was identified in the application log file:
+
+`AltoroLog.log`
+
+```log
+2026-12-13 16:16:13 ERROR Lexical error at line 1, column 74.  Encountered: "@" (64), after : "".
+2026-12-13 16:17:24 ERROR Lexical error at line 1, column 74.  Encountered: "@" (64), after : "".
+2026-12-13 16:17:31 ERROR Lexical error at line 1, column 74.  Encountered: "@" (64), after : "".
+2026-12-13 18:31:38 ERROR Lexical error at line 1, column 80.  Encountered: "@" (64), after : "".
+2026-12-13 18:32:06 ERROR Lexical error at line 1, column 80.  Encountered: "@" (64), after : "".
+```
+
+The server-side log recorded a SQL lexical error associated with the submitted input.
+
+Combined with the source code evidence, this demonstrates that user-controlled input reaches the SQL statement
+without adequate separation from SQL syntax.
+
+| Test Case | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| SQL Query Construction | User input treated strictly as data | User input directly concatenated into SQL statement | Fail |
+| SQL Special Character Handling | Input safely processed without altering SQL syntax | Derby SQL lexical error recorded | Fail |
+| Database Error Disclosure | Internal database errors not exposed to the client | Generic feedback acknowledgment returned | Pass |
+
+**The SQL Injection vulnerability was confirmed through source code review and server-side log analysis, despite
+the absence of client-visible database errors.**
+
+#### Impact
+
+The application fails to maintain a security boundary between user-controlled input and executable SQL syntax.
+
+Depending on the database engine, database permissions, query execution mechanism, and supported SQL syntax,
+potential consequences include:
+
+- Unauthorized manipulation of SQL statement logic.
+- Unauthorized modification of database records.
+- Compromise of application data integrity.
+- Disruption of feedback persistence.
+- Potential unauthorized database access.
+- Increased privacy, regulatory, and compliance risks.
+
+The absence of client-visible database errors limits direct error-based observation but does not eliminate
+the underlying SQL Injection vulnerability.
+
+Unauthorized data extraction, arbitrary database modification, and broader database compromise have not been independently demonstrated.
+
+#### Remediation
+
+**Required Fix**
+
+- Replace dynamically constructed SQL statements in `DBUtil.storeFeedback()` with parameterized queries
+  using Java `PreparedStatement`.
+- Parameterize all feedback fields, including `name`, `email`, `subject`, and `comments`.
+- Ensure that user-controlled input is treated strictly as data rather than executable SQL syntax.
+- Do not rely on manual SQL escaping as the primary defense against SQL Injection.
+
+**Recommended Security Improvements**
+
+- Review other database access functions for unsafe SQL statement construction.
+- Apply parameterized queries consistently throughout the application.
+- Enforce the principle of least privilege for database accounts.
+- Maintain generic client-facing error messages while securely logging database exceptions server-side.
+- Implement appropriate server-side input validation as an additional defense-in-depth measure.
+
+**Regression Testing**
+
+- Add automated SQL Injection regression tests covering all feedback parameters.
+- Verify that SQL special characters are treated as literal data.
+- Verify that user-controlled input cannot modify SQL statement logic.
+- Verify that legitimate feedback containing apostrophes and other special characters is stored correctly.
+- Verify that feedback persistence functions correctly when feedback retention is enabled.
+- Verify that database errors do not expose internal implementation details to the client.
+
+---
+
 
 </ol>
 

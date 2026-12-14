@@ -410,30 +410,25 @@ Transfer-Encoding: chunked
 
 **Security Finding: Expired TLS Certificate**
 
-The HTTPS server presents an expired TLS certificate
-for demo.testfire.net.
+The HTTPS server presents an expired TLS certificate for demo.testfire.net.
 
-This causes certificate validation failures in clients
-that enforce TLS certificate validity.
+This causes certificate validation failures in clients that enforce TLS certificate validity.
 
 **Security Impact:**
 
 - HTTPS clients may reject the connection.
 - Users may encounter certificate security warnings.
-- Users who bypass these warnings lose normal certificate
-  authentication protections, increasing MITM risk.
+- Users who bypass these warnings lose normal certificate authentication protections, increasing MITM risk.
 
 **Recommendation:**
 
-Renew and deploy a valid TLS certificate for
-demo.testfire.net and verify the certificate chain.
+Renew and deploy a valid TLS certificate for demo.testfire.net and verify the certificate chain.
 
 **Conclusion:**
 
 An expired TLS certificate was confirmed.
 
-Response headers also indicate Apache-Coyote and
-Java session management using JSESSIONID.
+Response headers also indicate Apache-Coyote and Java session management using JSESSIONID.
 
 
 </ol>
@@ -895,16 +890,36 @@ Test each parameter under four conditions: present with a valid value (baseline)
 
 | Parameter | Present (Baseline) | Missing | Empty | Duplicate |
 |---|---|---|---|---|
-| uid | 302 → main.js | 302 → login.js | 302 → login.js | First Value Wins|
-| passw | 302 → main.js | 302 → login.js | 302 → login.js | First Value Wins|
-| btnSubmit | 302 → main.js | 302 → main.js | 302 → main.js | No observable difference |
+| uid | 302 → main.js | 302 → login.jsp | 302 → login.jsp | First Value Wins|
+| passw | 302 → main.js | 302 → login.jsp | 302 → login.jsp | First Value Wins|
+| btnSubmit | 302 → main.js | 302 → main.jsp | 302 → main.jsp | No observable difference |
 
+
+**Endpoint:** POST /altoromutual/sendFeedback
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| cfile | 200 Thank you | 200 Thank you | 200 Thank you | No observable difference |
+| name | 200 Thank you | 200 Thank you without name | 200 Thank you  | First Value Wins |
+| email_addr | 200 Thank you | 500 An Error Has Occurred null | 200 However, the email you gave is incorrect () and you will not receive a response.| First Value Wins |
+| subject | 200 Thank you | 200 Thank you | 200 Thank you | No observable difference |
+| comments |200 Thank you | 302 → login.jsp | 200 Thank you | No observable difference |
+| submit | 200 Thank you | 200 Thank you | 200 Thank you | No observable difference |
 
 <li>Parameter Value & Type Fuzzing</li>
 
-Perform parameter value and type fuzzing (including invalid data types and invalid values) using Burp Intruder or ffuf with appropriate wordlists selected based on each parameter's expected data type, format, value range, and business constraints.
-Fuzz one parameter at a time while keeping all other parameters unchanged.
-Analyze anomalous responses, manually verify potential security issues, and document the results.
+Perform risk-based parameter value and type fuzzing based on each parameter's expected data type, format, value range, business constraints, and security sensitivity.
+
+- Identify server-side parameter usage and validation logic.
+- Select representative invalid values and boundary cases.
+- Perform targeted manual testing as an initial assessment.
+- Apply automated fuzzing to high-risk parameters or
+  parameters exhibiting anomalous behavior.
+- Fuzz one parameter at a time while keeping other
+  parameters unchanged.
+- Manually validate potential security issues and assess
+  their actual security impact.
+- Document test coverage, observations, and confirmed findings.
 
 | Wordlist                | fromAccount | toAccount | transferAmount | transfer |
 |-------------------------|:-----------:|:---------:|:--------------:|:--------:|
@@ -1103,8 +1118,40 @@ No additional security vulnerabilities were confirmed during parameter value and
 - Input normalization behavior identified.
 - No security vulnerability confirmed under the tested conditions.
 
+
+**Endpoint:** POST /altoromutual/sendFeedback
+
+| Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| name | Unexpected Value | `12345`, `true`, `null` | 200 | All tested values returned HTTP 200. No security impact identified. |
+| name | Special Characters | special-chars.txt | 200 | All tested inputs returned HTTP 200. No security impact demonstrated. |
+| name | Encoding & Unicode | encoding.txt, Chinese characters (`啊啊啊`) | 200 | All tested inputs returned HTTP 200. Chinese characters were incorrectly rendered as `å•Šå•Šå•Š`, indicating a character encoding mismatch. No security impact demonstrated. |
+| name | Length Boundary | length-boundary.txt and extended-length inputs | 200 / Broken pipe | No field-level length restriction observed within the tested range. Extremely large input resulted in a connection failure. A subsequent normal request returned HTTP 200. No sustained service disruption was observed. |
+| email_addr | Invalid Format | `abc`, `test@`, `@example.com` | 200 | 	However, the email you gave is incorrect (abc) and you will not receive a response. |
+| email_addr | Unexpected Value | `12345`, `true`, `null` | 200 | However, the email you gave is incorrect (null) and you will not receive a response. |
+| email_addr | Special Characters | `%` | 500 | An Error Has Occurred null. Potential improper error handling or URL decoding issue. No security impact demonstrated. |
+| email_addr | Special Characters | special-chars.txt (excluding `%`) | 200 | Feedback acknowledgment returned with an invalid email notification. No security impact demonstrated. |
+| email_addr | Encoding & Unicode | `%`, `%2`, `%GG`, `%ZZ` | 500 | Malformed percent-encoded inputs triggered "An Error Has Occurred null". Potential URL decoding and error handling weakness. |
+| email_addr | Encoding & Unicode | encoding.txt (excluding malformed percent-encoded inputs) | 200 | All remaining tested inputs returned HTTP 200. No security impact demonstrated. |
+| email_addr | Length Boundary | length-boundary.txt | 200 | All tested inputs returned HTTP 200 with an invalid email notification. No explicit length restriction was observed within the tested range. No security impact demonstrated. |
+| subject | Special Characters | special-chars.txt | 200 | All tested inputs returned HTTP 200 with the standard feedback acknowledgment. No observable response differences or security impact demonstrated. |
+| subject | Encoding & Unicode | encoding.txt | 200 | All tested inputs returned HTTP 200 with the standard feedback acknowledgment. No observable response differences or security impact demonstrated. |
+| subject | Length Boundary | length-boundary.txt | 200 | All tested inputs returned HTTP 200 with the standard feedback acknowledgment. No observable response differences or security impact demonstrated. |
+| comments | Special Characters | `%` | 302 | Redirected to index.jsp. Potential URL decoding or parameter parsing issue. |
+| comments | Special Characters | special-chars.txt (excluding `%`) | 200 | All remaining tested inputs returned the standard feedback acknowledgment. No security impact demonstrated. |
+| comments | Encoding & Unicode | `%`, `%2`, `%GG`, `%ZZ` | 302 | Malformed percent-encoded inputs triggered a redirect to index.jsp. Potential URL decoding or parameter parsing issue. No security impact demonstrated. |
+| comments | Encoding & Unicode | encoding.txt (excluding malformed percent-encoded inputs) | 200 | All remaining tested inputs returned the standard feedback acknowledgment. No security impact demonstrated. |
+| comments | Length Boundary | length-boundary.txt | 200 | All tested inputs returned HTTP 200 with the standard feedback acknowledgment. No explicit length restriction was observed within the tested range. No security impact demonstrated. |
+
+**Testing Notes:**
+
+- `cfile` and `submit` were excluded from further value fuzzing because they are not directly consumed by FeedbackServlet and no observable response differences were identified during parameter presence fuzzing.
+- Representative test inputs were selected based on each parameter's expected format and security sensitivity.
+- Injection-specific testing will be performed separately.
+
 <li>Result Verification & Documentation</li>
 </ol>
+
 
 #### <li> HTTP Method Enumeration / Fuzzing </li>
 
@@ -1113,8 +1160,6 @@ Perform HTTP method enumeration and fuzzing by systematically replacing the orig
 Adjust parameter placement and request format as necessary. Analyze HTTP responses and actual application behavior to identify unexpectedly supported methods, unintended business operations, and potential security issues.
 
 Manually verify anomalous behavior and document the results.
-
-**Endpoint:** POST /altoromutual/bank/doTransfer
 
 | Endpoints | HTTP Method Enumeration & Fuzzing Results| 
 |---|---|
@@ -1157,6 +1202,17 @@ Manually verify anomalous behavior and document the results.
 | /altoromutual/doLogin | CONNECT | 501 | HTTP requests using the CONNECT method are not supported |
 | /altoromutual/doLogin | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
 
+
+| /altoromutual/bank/sendFeedback | POST (Baseline) | 200 | standard feedback acknowledgment |
+| /altoromutual/bank/sendFeedback | GET | 405 |  |
+| /altoromutual/bank/sendFeedback | PUT | 405 |  |
+| /altoromutual/bank/sendFeedback | PATCH | 501 | Method [PATCH] is not implemented by this Servlet for this URI |
+| /altoromutual/bank/sendFeedback | DELETE | 405  |  |
+| /altoromutual/bank/sendFeedback | HEAD | 405 |  |
+| /altoromutual/bank/sendFeedback | OPTIONS | 200 | Returns Allow header: POST, OPTIONS |
+| /altoromutual/bank/sendFeedback | TRACE | 405 |  |
+| /altoromutual/bank/sendFeedback | CONNECT | 501 | HTTP requests using the CONNECT method are not supported |
+| /altoromutual/bank/sendFeedback | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
 
 #### <li> Data Format Enumeration / Fuzzing</li>
 
@@ -1211,6 +1267,19 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/doLogin | Data Format Fuzzing | XML (text/xml) | | |
 | /altoromutual/doLogin | Data Format Fuzzing | Plain Text | 302 | Redirect to login.js |
 | /altoromutual/doLogin | Data Format Fuzzing | Binary Data | | |
+
+
+**Endpoint:** POST /altoromutual/sendFeedback
+
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/sendFeedback | Data Format Fuzzing | URL-Encoded Form (Baseline) | | |
+| /altoromutual/sendFeedback | Data Format Fuzzing | JSON | 302 | Redirect to index.js |
+| /altoromutual/sendFeedback | Data Format Fuzzing | Multipart Form | 302 | Redirect to index.js |
+| /altoromutual/sendFeedback | Data Format Fuzzing | XML (application/xml) | | |
+| /altoromutual/sendFeedback | Data Format Fuzzing | XML (text/xml) | | |
+| /altoromutual/sendFeedback | Data Format Fuzzing | Plain Text | 302 | Redirect to index.js |
+| /altoromutual/sendFeedback | Data Format Fuzzing | Binary Data | | |
 
 </ol >
 
@@ -1374,6 +1443,13 @@ Endpoint-Level Authentication Testing Matrix
 | /altoromutual/bank/showAccount | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
 |---|---|---|
 
+**Endpoint:** POST /altoromutual/sendFeedback
+
+| Test Case | HTTP Status | Application Behavior |
+|---|---|---|
+| With JSESSIONID | 200 | Standard feedback acknowledgment. |
+| Without JSESSIONID | 200 | Standard feedback acknowledgment. |
+
 ##### Authorization Enforcement
 
 | Username| Role | Bank Accounts | Available Balances |
@@ -1412,14 +1488,21 @@ Endpoint-Level Authentication Testing Matrix
 | Admin Access	| User Admin → Account jsmith	| Policy-dependent | Fail |
 
 
+**Endpoint:** POST /altoromutual/sendFeedback
+
+**Status:** Not Applicable (N/A)
+
+Feedback submission is a public function that does not require any specific user role or privilege.
+
+No authorization enforcement testing was performed because no protected resources or restricted operations were identified within this endpoint.
+
+
 <b>Client-Side Authorization Tampering</b>
 
-Unauthorized account access is already possible without
-modifying the `AltoroAccounts` cookie due to the confirmed
+Unauthorized account access is already possible without modifying the `AltoroAccounts` cookie due to the confirmed
 BOLA/IDOR vulnerability.
 
-Therefore, the independent security impact of tampering
-with the `AltoroAccounts` cookie cannot be determined
+Therefore, the independent security impact of tampering with the `AltoroAccounts` cookie cannot be determined
 through the current black-box authorization tests.
 
 **Status:** Inconclusive
@@ -1484,6 +1567,19 @@ sqlmap -r showAccount.txt -p AltoroAccounts  --base64=AltoroAccounts  --level=2 
 sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
 ```
 
+**Endpoint:** POST /altoromutual/sendFeedback
+
+| Test Case | Testing Result | Notes / Evidence |
+|---|---|---|
+| Reflected XSS | Confirmed | See detailed vulnerability findings. |
+| Stored XSS | Confirmed | See detailed vulnerability findings. |
+| SQL Injection | Confirmed | See detailed vulnerability findings. |
+| HTTP Parameter Pollution | Not Detected | Covered by duplicate parameter testing during Phase 3 (Parameter Presence Fuzzing). No security impact was demonstrated. |
+| Command Injection | Not Applicable | No reachable OS command execution sinks were identified within the reviewed feedback submission and retrieval workflow. |
+| Path Traversal | Not Applicable | No user-controlled file paths or reachable file access sinks were identified within the reviewed workflow. |
+| SSTI | Not Applicable | No user-controlled template construction or server-side template expression evaluation was identified within the reviewed workflow. |
+| XXE | Not Applicable | No XML parsing functionality or user-controlled XML processing was identified within the reviewed workflow. |
+
 
 **Conclusion:**
 
@@ -1511,6 +1607,12 @@ Not Applicable
 **Endpoint:** POST /altoromutual/doLogin
 
 Not Applicable - No additional endpoint-specific business logic or multi-step workflow was identified. Authentication-related business rules are covered under Authentication Testing.
+
+
+**Endpoint:** POST /altoromutual/sendFeedback
+
+Not Applicable
+
 
 #### 6.2 Cross-Endpoint Business Logic & Workflow Testing
 
