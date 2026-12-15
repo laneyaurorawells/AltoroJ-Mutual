@@ -844,7 +844,7 @@ Manually verify any candidate parameters using Burp Repeater.
 | /altoromutual/doLogin | Param Miner  | No observable differences in HTTP responses were identified between baseline requests and requests containing additional parameters. No hidden parameters were identified under the tested conditions. |
 | /altoromutual/sendFeedback | JSP and Servlet Source Code Review | No additional hidden parameters identified in the reviewed code. Parameters `cfile` and `submit` are present in the baseline request but are not read by the Servlet. |
 | /altoromutual/bank/ccApply | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. Parameter `Submit` is defined in the form but is not read by the Servlet. |
-
+| /altoromutual/doSubscribe | Servlet Source Code Review | No additional hidden parameters identified. The Servlet only reads the txtEmail parameter. |
 
 Do parameter fuzzing using command ffuf, no additional parameter identified
 ```
@@ -915,6 +915,13 @@ Test each parameter under four conditions: present with a valid value (baseline)
 |---|---|---|---|---|
 | passwd | 200 Standard Acknowledgment | 500 Internal Server Error | 200 + application-level error | First Value Wins |
 | Submit | 200 Standard Acknowledgment | 200 Standard Acknowledgment |200 Standard Acknowledgment | No observable difference |
+
+**Endpoint:** POST /altoromutual/doSubscribe
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| txtEmail | 200 Thank you | 302 redirect to index.jsp | 302 redirect to index.jsp | First Value Wins |
+| btnSubmit | 200 Thank you | 200 Thank you | 200 Thank you |200 Thank you |
 
 
 <li>Parameter Value & Type Fuzzing</li>
@@ -1164,6 +1171,19 @@ No additional security vulnerabilities were confirmed during parameter value and
 | passwd | Special Characters | special-chars.txt | 200 / 500 | Most special characters resulted in a standard login failure message. Inputs `%` and `'` resulted in HTTP 500 Internal Server Error. Root cause requires further investigation. |
 | passwd | Encoding & Unicode | encoding.txt | 200 / 500 | Malformed URL-encoded inputs (`%`, `%2`, `%GG`, `%ZZ`) resulted in HTTP 500 Internal Server Error. All other tested inputs resulted in a standard login failure message. |
 
+**Endpoint:** POST /altoromutual/doSubscribe
+
+| Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| txtEmail | Invalid Format | `abc`, `test@`, `@example.com` | 302 | redirect to index.jsp |
+| txtEmail | Unexpected Value | `12345`, `true`, `null` | 302 | redirect to index.jsp |
+| txtEmail | Special Characters | special-chars.txt | 302 | redirect to index.jsp |
+| txtEmail | Encoding & Unicode | encoding.txt, Chinese characters (`啊啊啊`) | 302 | redirect to index.jsp |
+| txtEmail | Length Boundary | length-boundary.txt and extended-length inputs | 302 | redirect to index.jsp |
+| btnSubmit | Unexpected Value | `12345`, `true`, `null` | 200 | Thank you. Your email gbshanshan@gmail.com has been accepted. |
+| btnSubmit | Special Characters | special-chars.txt | 200 | Thank you. Your email gbshanshan@gmail.com has been accepted. |
+| btnSubmit | Encoding & Unicode | encoding.txt | 200 | Thank you. Your email gbshanshan@gmail.com has been accepted. |
+| btnSubmit | Length Boundary | length-boundary.txt | 200 | Thank you. Your email gbshanshan@gmail.com has been accepted. |
 
 **Testing Notes:**
 
@@ -1249,6 +1269,18 @@ Manually verify anomalous behavior and document the results.
 | /altoromutual/bank/ccApply | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
 
 
+| /altoromutual/doSubscribe | POST (Baseline) | 200 | Thank you Acknowledgement |
+| /altoromutual/doSubscribe | GET | 405 | |
+| /altoromutual/doSubscribe | PUT | 405 | |
+| /altoromutual/doSubscribe | PATCH | 501 |Method [PATCH] is not implemented by this Servlet for this URI |
+| /altoromutual/doSubscribe | DELETE | 405 | |
+| /altoromutual/doSubscribe | HEAD | 405 | |
+| /altoromutual/doSubscribe | OPTIONS | 200 | Returns Allow header: POST, OPTIONS |
+| /altoromutual/doSubscribe | TRACE | 405 | |
+| /altoromutual/doSubscribe | CONNECT |501 | HTTP requests using the CONNECT method are not supported |
+| /altoromutual/doSubscribe | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
+
+
 #### <li> Data Format Enumeration / Fuzzing</li>
 
 Perform data format enumeration and fuzzing by systematically testing alternative request body formats, Content-Type header variations, and character encodings.
@@ -1327,6 +1359,19 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/bank/ccApply | Data Format Fuzzing | XML (text/xml) | 500 | HTTP Status 500 – Internal Server Error |
 | /altoromutual/bank/ccApply | Data Format Fuzzing | Plain Text | 500 | HTTP Status 500 – Internal Server Error |
 | /altoromutual/bank/ccApply | Data Format Fuzzing | Binary Data | | |
+
+**Endpoint:** POST /altoromutual/doSubscribe
+
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/doSubscribe | Data Format Fuzzing | URL-Encoded Form (Baseline) | | |
+| /altoromutual/doSubscribe | Data Format Fuzzing | JSON | 302 | redirect to index.jsp |
+| /altoromutual/doSubscribe | Data Format Fuzzing | Multipart Form | 302 | redirect to index.jsp |
+| /altoromutual/doSubscribe | Data Format Fuzzing | XML (application/xml) | 302 | redirect to index.jsp |
+| /altoromutual/doSubscribe | Data Format Fuzzing | XML (text/xml) | 302 | redirect to index.jsp |
+| /altoromutual/doSubscribe | Data Format Fuzzing | Plain Text | 302 | redirect to index.jsp |
+| /altoromutual/doSubscribe | Data Format Fuzzing | Binary Data | 302 | redirect to index.jsp |
+
 
 </ol >
 
@@ -1461,17 +1506,8 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 
 ##### Authentication Enforcement
 
-Endpoint-Level Authentication Testing Matrix
 
-| Endpoint | HTTP Method | Valid | Missing | Empty | Invalid | Unauthenticated |
-| --- | --- | --- | --- | --- | --- | --- |
-| showAccount | GET | | | | | |
-| doTransfer | POST | | | | | |
-| changePassword | | | | | | |
-| Admin Functions | | | | | | |
-
-**Legend:** Pass / Fail / N/A / Not Tested
-
+**Endpoint:** POST /altoromutual/bank/doTransfer
 
 | Endpoint | Test Case | Application Behavior |
 |---|---|---|
@@ -1481,14 +1517,17 @@ Endpoint-Level Authentication Testing Matrix
 | /altoromutual/bank/doTransfer | Empty JSESSIONID Cookie | 302 redirect to login.jsp |
 | /altoromutual/bank/doTransfer | Invalid AltoroAccounts Cookie | Transfer success reported |
 | /altoromutual/bank/doTransfer | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
-|---|---|---|
+
+
+**Endpoint:** GET /altoromutual/bank/showAccount
+
 | /altoromutual/bank/showAccount | Remove AltoroAccounts Cookie | Successfully show account |
 | /altoromutual/bank/showAccount | Remove JSESSIONID Cookie | 302 redirect to login.jsp |
 | /altoromutual/bank/showAccount | Empty AltoroAccounts Cookie | Successfully show account |
 | /altoromutual/bank/showAccount | Empty JSESSIONID Cookie | 302 redirect to login.jsp |
 | /altoromutual/bank/showAccount | Invalid AltoroAccounts Cookie | Successfully show account |
 | /altoromutual/bank/showAccount | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
-|---|---|---|
+
 
 **Endpoint:** POST /altoromutual/sendFeedback
 
@@ -1508,7 +1547,19 @@ Endpoint-Level Authentication Testing Matrix
 | /altoromutual/bank/ccApply | Empty JSESSIONID Cookie | 302 redirect to login.jsp |
 | /altoromutual/bank/ccApply | Invalid AltoroAccounts Cookie | 200 Standard acknowledgment Message |
 | /altoromutual/bank/ccApply | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
+
+
+**Endpoint:** POST /altoromutual/doSubscribe
+
+| Endpoint | Test Case | Application Behavior |
 |---|---|---|
+| /altoromutual/doSubscribe | Remove AltoroAccounts Cookie | 200 Thank you |
+| /altoromutual/doSubscribe | Remove JSESSIONID Cookie | 200 Thank you |
+| /altoromutual/doSubscribe | Empty AltoroAccounts Cookie | 200 Thank you |
+| /altoromutual/doSubscribe | Empty JSESSIONID Cookie | 200 Thank you |
+| /altoromutual/doSubscribe | Invalid AltoroAccounts Cookie | 200 Thank you |
+| /altoromutual/doSubscribe | Invalid JSESSIONID Cookie | 200 Thank you |
+
 
 ##### Authorization Enforcement
 
@@ -1549,7 +1600,6 @@ Endpoint-Level Authentication Testing Matrix
 
 
 
-
 <li>/altoromutual/sendFeedback</li>
 
 **Status:** Not Applicable (N/A)
@@ -1570,6 +1620,12 @@ No authorization enforcement testing was performed because no protected resource
 | Horizontal Privilege Escalation | Cross-user resource access | Not Applicable | N/A |
 | Vertical Privilege Escalation | Access to privileged functionality | Not Applicable | N/A |
 
+
+<li>POST /altoromutual/doSubscribe</li>
+
+Not Applicable - This endpoint provides public functionality
+and does not involve user-specific resources or role-based
+access restrictions.
 
 <b>Client-Side Authorization Tampering</b>
 
@@ -1662,6 +1718,14 @@ sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
 | Stored XSS | Not Applicable | No password persistence or storage functionality was identified in the reviewed workflow. |
 | SQLI | Confirmed | See detailed vulnerability findings. |
 
+
+**Endpoint:** POST /altoromutual/doSubscribe
+
+| Test Case | Testing Result | Notes / Evidence |
+|---|---|---|
+| SQL Injection | Not Detected | Automated testing using sqlmap identified no injectable parameters. Source code review confirmed that no database operations or SQL execution sinks exist within the reviewed Servlet. |
+| Reflected XSS | Not Detected | All tested XSS payloads were rejected by server-side email format validation, resulting in HTTP 302 redirects to index.jsp. No JavaScript execution was observed. |
+
 **Conclusion:**
 
 No SQL injection vulnerabilities were detected through automated testing of the identified injection points.
@@ -1703,6 +1767,10 @@ Not Applicable
 | Password Case Sensitivity | Observed in Source Code - Password is converted to lowercase before verification. Security impact not independently validated. |
 | Repeated Submission | No additional impact identified. Repeated requests consistently returned the same success response. No persistent application state or duplicate business operation was observed. |
 | Transaction Integrity | N/A - No actual credit card application creation or persistent transaction operation is implemented in the reviewed Servlet. |
+
+**Endpoint:** POST /altoromutual/doSubscribe
+
+Not Applicable
 
 
 #### 6.2 Cross-Endpoint Business Logic & Workflow Testing
