@@ -843,6 +843,8 @@ Manually verify any candidate parameters using Burp Repeater.
 | /altoromutual/bank/showAccount | Param Miner | No hidden parameters identified under the tested conditions. |
 | /altoromutual/doLogin | Param Miner  | No observable differences in HTTP responses were identified between baseline requests and requests containing additional parameters. No hidden parameters were identified under the tested conditions. |
 | /altoromutual/sendFeedback | JSP and Servlet Source Code Review | No additional hidden parameters identified in the reviewed code. Parameters `cfile` and `submit` are present in the baseline request but are not read by the Servlet. |
+| /altoromutual/bank/ccApply | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. Parameter `Submit` is defined in the form but is not read by the Servlet. |
+
 
 Do parameter fuzzing using command ffuf, no additional parameter identified
 ```
@@ -905,6 +907,15 @@ Test each parameter under four conditions: present with a valid value (baseline)
 | subject | 200 Thank you | 200 Thank you | 200 Thank you | No observable difference |
 | comments |200 Thank you | 302 → login.jsp | 200 Thank you | No observable difference |
 | submit | 200 Thank you | 200 Thank you | 200 Thank you | No observable difference |
+
+
+**Endpoint:** POST /altoromutual/bank/ccApply
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| passwd | 200 Standard Acknowledgment | 500 Internal Server Error | 200 + application-level error | First Value Wins |
+| Submit | 200 Standard Acknowledgment | 200 Standard Acknowledgment |200 Standard Acknowledgment | No observable difference |
+
 
 <li>Parameter Value & Type Fuzzing</li>
 
@@ -1143,6 +1154,17 @@ No additional security vulnerabilities were confirmed during parameter value and
 | comments | Encoding & Unicode | encoding.txt (excluding malformed percent-encoded inputs) | 200 | All remaining tested inputs returned the standard feedback acknowledgment. No security impact demonstrated. |
 | comments | Length Boundary | length-boundary.txt | 200 | All tested inputs returned HTTP 200 with the standard feedback acknowledgment. No explicit length restriction was observed within the tested range. No security impact demonstrated. |
 
+**Endpoint:** POST /altoromutual/bank/ccApply
+
+| Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| passwd | Length Boundary | length-boundary.txt | 200 | Login Failed: We're sorry, but this username or password was not found in our system. Please try again. |
+| passwd | Unexpected Value | `12345`, `true`, `null` | 200 | Login Failed: We're sorry, but this username or password was not found in our system. Please try again. |
+| passwd | String Manipulation | Valid password with case variations and leading/trailing whitespace | 200 | Login Failed: We're sorry, but this username or password was not found in our system. Please try again. |
+| passwd | Special Characters | special-chars.txt | 200 / 500 | Most special characters resulted in a standard login failure message. Inputs `%` and `'` resulted in HTTP 500 Internal Server Error. Root cause requires further investigation. |
+| passwd | Encoding & Unicode | encoding.txt | 200 / 500 | Malformed URL-encoded inputs (`%`, `%2`, `%GG`, `%ZZ`) resulted in HTTP 500 Internal Server Error. All other tested inputs resulted in a standard login failure message. |
+
+
 **Testing Notes:**
 
 - `cfile` and `submit` were excluded from further value fuzzing because they are not directly consumed by FeedbackServlet and no observable response differences were identified during parameter presence fuzzing.
@@ -1214,6 +1236,19 @@ Manually verify anomalous behavior and document the results.
 | /altoromutual/bank/sendFeedback | CONNECT | 501 | HTTP requests using the CONNECT method are not supported |
 | /altoromutual/bank/sendFeedback | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
 
+
+| /altoromutual/bank/ccApply | POST (Baseline) | 200 | Standard Acknowledgment |
+| /altoromutual/bank/ccApply | GET | 405 |  |
+| /altoromutual/bank/ccApply | PUT | 405 |  |
+| /altoromutual/bank/ccApply | PATCH | 501 | Method [PATCH] is not implemented by this Servlet for this URI |
+| /altoromutual/bank/ccApply | DELETE | 405 |  |
+| /altoromutual/bank/ccApply | HEAD | 405 |  |
+| /altoromutual/bank/ccApply | OPTIONS | 200 | Returns Allow header: POST, OPTIONS |
+| /altoromutual/bank/ccApply | TRACE | 405 |  |
+| /altoromutual/bank/ccApply | CONNECT | 501 | HTTP requests using the CONNECT method are not supported |
+| /altoromutual/bank/ccApply | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
+
+
 #### <li> Data Format Enumeration / Fuzzing</li>
 
 Perform data format enumeration and fuzzing by systematically testing alternative request body formats, Content-Type header variations, and character encodings.
@@ -1280,6 +1315,18 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/sendFeedback | Data Format Fuzzing | XML (text/xml) | | |
 | /altoromutual/sendFeedback | Data Format Fuzzing | Plain Text | 302 | Redirect to index.js |
 | /altoromutual/sendFeedback | Data Format Fuzzing | Binary Data | | |
+
+**Endpoint:** POST /altoromutual/bank/ccApply
+
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/bank/ccApply | Data Format Fuzzing | URL-Encoded Form (Baseline) | | |
+| /altoromutual/bank/ccApply | Data Format Fuzzing | JSON | 500 | HTTP Status 500 – Internal Server Error |
+| /altoromutual/bank/ccApply | Data Format Fuzzing | Multipart Form | 500 | HTTP Status 500 – Internal Server Error |
+| /altoromutual/bank/ccApply | Data Format Fuzzing | XML (application/xml) | 500 | HTTP Status 500 – Internal Server Error |
+| /altoromutual/bank/ccApply | Data Format Fuzzing | XML (text/xml) | 500 | HTTP Status 500 – Internal Server Error |
+| /altoromutual/bank/ccApply | Data Format Fuzzing | Plain Text | 500 | HTTP Status 500 – Internal Server Error |
+| /altoromutual/bank/ccApply | Data Format Fuzzing | Binary Data | | |
 
 </ol >
 
@@ -1450,6 +1497,19 @@ Endpoint-Level Authentication Testing Matrix
 | With JSESSIONID | 200 | Standard feedback acknowledgment. |
 | Without JSESSIONID | 200 | Standard feedback acknowledgment. |
 
+
+**Endpoint:** POST /altoromutual/bank/ccApply
+
+| Endpoint | Test Case | Application Behavior |
+|---|---|---|
+| /altoromutual/bank/ccApply | Remove AltoroAccounts Cookie | 200 Standard acknowledgment Message |
+| /altoromutual/bank/ccApply | Remove JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/bank/ccApply | Empty AltoroAccounts Cookie | 200 Standard acknowledgment Message |
+| /altoromutual/bank/ccApply | Empty JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/bank/ccApply | Invalid AltoroAccounts Cookie | 200 Standard acknowledgment Message |
+| /altoromutual/bank/ccApply | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
+|---|---|---|
+
 ##### Authorization Enforcement
 
 | Username| Role | Bank Accounts | Available Balances |
@@ -1488,13 +1548,27 @@ Endpoint-Level Authentication Testing Matrix
 | Admin Access	| User Admin → Account jsmith	| Policy-dependent | Fail |
 
 
-**Endpoint:** POST /altoromutual/sendFeedback
+
+
+<li>/altoromutual/sendFeedback</li>
 
 **Status:** Not Applicable (N/A)
 
 Feedback submission is a public function that does not require any specific user role or privilege.
 
 No authorization enforcement testing was performed because no protected resources or restricted operations were identified within this endpoint.
+
+
+<li>/altoromutual/bank/ccApply</li>
+
+| Test Case | Testing Action | Expected Result | Actual Result |
+|---|---|---|---|
+| Unauthenticated Access | Unauthenticated User | 302 Redirect to login.jsp | Pass |
+| Authorized Access | User jsmith with valid own password | Granted | Pass |
+| Authorized Access | User sspeed with valid own password | Granted | Pass |
+| Admin Access | Admin with valid own password | Granted | Pass |
+| Horizontal Privilege Escalation | Cross-user resource access | Not Applicable | N/A |
+| Vertical Privilege Escalation | Access to privileged functionality | Not Applicable | N/A |
 
 
 <b>Client-Side Authorization Tampering</b>
@@ -1580,6 +1654,13 @@ sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
 | SSTI | Not Applicable | No user-controlled template construction or server-side template expression evaluation was identified within the reviewed workflow. |
 | XXE | Not Applicable | No XML parsing functionality or user-controlled XML processing was identified within the reviewed workflow. |
 
+**Endpoint:** POST /altoromutual/bank/ccApply
+
+| Test Case | Application Behavior | Notes / Evidence |
+|---|---|---|
+| Reflected XSS | Not Detected | The `passwd` parameter is not reflected in the HTTP response. Both success and failure responses display static application content. |
+| Stored XSS | Not Applicable | No password persistence or storage functionality was identified in the reviewed workflow. |
+| SQLI | Confirmed | See detailed vulnerability findings. |
 
 **Conclusion:**
 
@@ -1612,6 +1693,16 @@ Not Applicable - No additional endpoint-specific business logic or multi-step wo
 **Endpoint:** POST /altoromutual/sendFeedback
 
 Not Applicable
+
+**Endpoint:** POST /altoromutual/bank/ccApply
+
+| Test Case | Application Behavior |
+|---|---|
+| Password Revalidation | Confirmed - Boolean-Based SQL Injection allows bypassing password verification with an invalid password. |
+| Workflow Bypass | Confirmed - Direct access to applysuccess.jsp bypasses the required password revalidation workflow. |
+| Password Case Sensitivity | Observed in Source Code - Password is converted to lowercase before verification. Security impact not independently validated. |
+| Repeated Submission | No additional impact identified. Repeated requests consistently returned the same success response. No persistent application state or duplicate business operation was observed. |
+| Transaction Integrity | N/A - No actual credit card application creation or persistent transaction operation is implemented in the reviewed Servlet. |
 
 
 #### 6.2 Cross-Endpoint Business Logic & Workflow Testing

@@ -1284,7 +1284,7 @@ cfile=comments.txt&name=<img+src=1+onerror=alert(1)>&email_addr=gbshanshan@gmail
 		</p>
 ```
 
-![alt text](./images/image-1.png)
+![alt text](./images/reflected_xss_name.png)
 
 ##### Evidence 2: Reflected XSS via the `email_addr` Parameter
 <b>Request</b>
@@ -1543,7 +1543,7 @@ cfile=comments.txt&name=<img+src%3d1+onerror%3dalert(1)>&email_addr=gbshanshan%4
 ```
 
 
-![alt text](./images/image-2.png)
+![alt text](./images/stored_xss_name.png)
 
 **Evidence 2: Stored XSS via the `email_addr` Parameter**
 
@@ -1839,6 +1839,182 @@ Unauthorized data extraction, arbitrary database modification, and broader datab
 
 ---
 
+### <li>Finding: SQL Injection in Credit Card Application Password Verification</li>
+
+**Severity:** High (Provisional)
+
+**Affected Endpoint:** `POST /altoromutual/bank/ccApply`
+
+**Affected Parameter:** `passwd`
+
+**CWE:** CWE-89 (Improper Neutralization of Special Elements used in an SQL Command)
+
+**OWASP WSTG Reference:** WSTG-INPV-05 (Testing for SQL Injection)
+
+**OWASP Top 10:** A03:2021 – Injection
+
+#### Description
+
+The credit card application endpoint is vulnerable to Boolean-Based Blind SQL Injection through the user-controlled `passwd` parameter.
+
+The application passes the supplied password to `DBUtil.isValidUser()` for credential verification.
+
+The SQL injection vulnerability allows an authenticated attacker to manipulate the underlying SQL query logic and bypass the secondary password verification mechanism.
+
+Manual testing confirmed that a crafted SQL injection payload resulted in the application displaying the credit card application success page despite an invalid password.
+
+This compromises the integrity of the application's password revalidation process.
+
+#### Evidence / Proof of Concept
+
+**Automated Detection Using sqlmap**
+
+sqlmap identified the following injection point:
+
+- Parameter: `passwd` (POST)
+- Injection Type: Boolean-Based Blind
+- Back-end DBMS: Apache Derby
+- Total HTTP Requests: 44
+
+**Identified Payload:**
+
+```sql
+passwd=admin' AND 5218=5218 AND 'Medc'='Medc
+```
+
+**Manual Vulnerability Validation**
+
+A Boolean-Based SQL Injection payload was submitted through the `passwd` parameter:
+
+```http
+POST /altoromutual/bank/ccApply HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+
+passwd=test'+OR+5218%3d5218+OR+'Medc'%3d'Medc&Submit=Submit
+```
+
+**Observed Result:**
+
+The application returned the following success message:
+
+```text
+Your new Altoro Mutual Gold VISA with a $10000 and 7.9% APR will be sent in the mail.
+```
+
+The application displayed the success page instead of the expected password verification failure message:
+
+```text
+Login Failed: We're sorry, but this username or password was not found in our system.
+```
+
+#### Impact
+
+An authenticated attacker may exploit this vulnerability to bypass the secondary password verification mechanism protecting the credit card application workflow.
+
+Potential consequences include:
+
+- Unauthorized access to functionality intended to require password revalidation.
+- Bypass of the application's secondary authentication control.
+- Compromise of the integrity of authentication-related business logic.
+- Potential unauthorized access to additional database functionality, depending on the underlying SQL query and database permissions.
+
+Actual credit card issuance and broader database compromise have not been demonstrated.
+
+#### Remediation
+
+- Replace dynamically constructed SQL queries with parameterized queries using Java `PreparedStatement`.
+- Ensure all user-controlled values are treated strictly as data rather than executable SQL syntax.
+- Review `DBUtil.isValidUser()` and other authentication-related database functions for unsafe SQL construction.
+- Apply parameterized queries consistently throughout the application.
+- Enforce the principle of least privilege for database accounts.
+- Ensure that sensitive operations continue to enforce proper server-side authentication and authorization controls.
+
+---
+
+
+### <li> Finding: Direct Access to Credit Card Application Success Page Without Password Revalidation </li>
+
+**Severity:** Low (Provisional)
+
+**Affected Endpoint:** `GET /altoromutual/bank/applysuccess.jsp`
+
+**CWE:** CWE-862 (Missing Authorization)
+
+**OWASP WSTG Reference:** WSTG-ATHZ-03 (Testing for Bypassing Authorization Schema)
+
+#### Description
+
+The application allows authenticated users to directly access the credit card application success page without completing the required password revalidation process.
+
+The intended application workflow requires users to re-enter their password before accessing the success page. However, the `applysuccess.jsp` page does not independently verify whether the user has successfully completed the password verification process.
+
+Although the application implements an `AuthFilter` to enforce authentication for resources under `/bank/*`, the filter only checks whether a valid authenticated user exists in the HTTP session. It does not verify whether the user has completed the required password revalidation.
+
+As a result, an authenticated user can bypass the intended password revalidation workflow by directly requesting the success page.
+
+#### Evidence / Proof of Concept
+
+**Direct HTTP Request**
+
+```http
+GET /altoromutual/bank/applysuccess.jsp HTTP/1.1
+Host: 127.0.0.1:8082
+Cookie: JSESSIONID=<VALID_SESSION_TOKEN>
+```
+
+**Observed Result:**
+
+The application directly returned the credit card application success page without requiring the user to submit a password through `CCApplyServlet`.
+
+The following success message was displayed:
+
+```text
+Your new Altoro Mutual Gold VISA with a $10000 and 7.9% APR will be sent in the mail.
+```
+
+**Source Code Analysis**
+
+The `web.xml` configuration maps the `AuthFilter` to all resources under `/bank/*`.
+
+```xml
+<filter-mapping>
+    <filter-name>AuthFilter</filter-name>
+    <url-pattern>/bank/*</url-pattern>
+    <dispatcher>FORWARD</dispatcher>
+    <dispatcher>INCLUDE</dispatcher>
+    <dispatcher>REQUEST</dispatcher>
+    <dispatcher>ERROR</dispatcher>
+</filter-mapping>
+```
+
+However, `AuthFilter` only checks whether the current session contains an authenticated `User` object.
+
+It does not enforce the password revalidation requirement.
+
+Furthermore, `applysuccess.jsp` does not independently verify whether password revalidation has been completed before displaying the success page.
+
+#### Impact
+
+An authenticated user can bypass the intended password revalidation workflow and directly access the credit card application success page.
+
+Potential consequences include:
+
+- Bypass of the application's password revalidation requirement.
+- Unauthorized access to functionality intended to require password confirmation.
+- Inconsistent enforcement of the application's intended business workflow.
+
+Actual credit card application creation or issuance was not demonstrated. The application currently displays a static success message without performing a persistent credit card application operation.
+
+#### Remediation
+
+- Enforce password revalidation server-side before allowing access to the success page.
+- Maintain a server-side verification state associated with the current session.
+- Ensure that the verification state is established only after successful password validation.
+- Prevent direct access to the success page unless the required password verification has been completed.
+- Clear the verification state after the intended workflow is completed.
+
+---
 
 </ol>
 
