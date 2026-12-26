@@ -2016,6 +2016,225 @@ Actual credit card application creation or issuance was not demonstrated. The ap
 
 ---
 
+### <li>Finding: Conditional Error-Based SQL Injection in Administrative Account Creation</li>
+
+**Severity:** High (Confirmed)
+
+**Affected Endpoint:** `POST /altoromutual/admin/addAccount`
+
+**Affected Parameters:** `username`, `accttypes`
+
+**CWE:** CWE-89 (Improper Neutralization of Special Elements used in an SQL Command)
+
+**OWASP WSTG Reference:** WSTG-INPV-05 (Testing for SQL Injection)
+
+#### Description
+
+The application is vulnerable to SQL Injection in the administrative account creation functionality due to improper handling of user-controlled input.
+
+The `AdminServlet` retrieves the `username` and `accttypes` parameters from the HTTP request and passes them directly to the `DBUtil.addAccount()` method.
+
+Although the servlet performs basic null and empty-value validation, it does not prevent user-controlled input from interfering with SQL statement construction.
+
+The `DBUtil.addAccount()` method constructs an SQL INSERT statement through direct string concatenation and executes it using a JDBC `Statement` object rather than a parameterized `PreparedStatement`.
+
+Furthermore, database exceptions are returned directly to the client, exposing internal database error information.
+
+Manual testing confirmed conditional error-based SQL injection in the `accttypes` parameter. Although the affected SQL statement is an INSERT operation rather than a SELECT query, the injected value is placed within the `BALANCE` column position of the `VALUES` clause, allowing a boolean condition to be evaluated as part of a type-cast expression. By forcing a division-by-zero exception (`1/0`) on a false condition and a valid numeric cast on a true condition, the application's response (success message vs. SQL exception) was used as a reliable out-of-band signal, enabling full boolean-based data extraction through the error channel.
+
+Using this technique, the `USER_ID` and `PASSWORD` values of the `admin` record in the `PEOPLE` table were successfully extracted character by character, confirming that arbitrary data in the underlying database is accessible to an authenticated administrative user through this endpoint.
+
+#### Evidence / Proof of Concept
+
+**Baseline HTTP Request**
+
+```http
+POST /altoromutual/admin/addAccount HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Cookie: JSESSIONID=<VALID_SESSION_TOKEN>
+
+username=luckyturtle&accttypes=Checking
+```
+
+**Observed Result:**
+
+```text
+Requested operation has completed successfully.
+```
+
+**SQL Error Disclosure**
+
+Malformed input triggered the following database exceptions, confirming that user-controlled input reaches SQL parsing and type-checking:
+
+```text
+java.sql.SQLSyntaxErrorException: Syntax error: Encountered "" at line 1, column 142.
+java.sql.SQLSyntaxErrorException: The number of values assigned is not the same as the number of specified or implied columns.
+java.sql.SQLSyntaxErrorException: Types 'CHAR' and 'INTEGER' are not type compatible. Neither type is assignable to the other type.
+```
+
+**Confirmed Conditional Error-Based Extraction**
+
+The following payload was used to test individual characters of the `admin` user's password, one position at a time, by casting a conditional expression into the `BALANCE` column:
+
+```http
+POST /altoromutual/admin/addAccount HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Cookie: JSESSIONID=<ADMIN_SESSION_TOKEN>
+
+username=luckyturtle&accttypes=IRA', CAST((CASE WHEN (SELECT SUBSTR(PASSWORD,2,1) FROM PEOPLE WHERE USER_ID='admin')='d' THEN 1 ELSE (1/0) END) AS DOUBLE)) -- 
+```
+
+**Result:**
+
+```text
+Requested operation has completed successfully.
+```
+
+A true condition (matching character) resulted in a successful insert, while a false condition reliably triggered a `java.sql.SQLSyntaxErrorException` due to the forced division-by-zero evaluation. By iterating this payload across each character position and the full alphanumeric character set, the tester was able to incrementally reconstruct the `PASSWORD` value associated with the `admin` account stored in the `PEOPLE` table, without reading any query result directly from the HTTP response.
+
+This confirms that the conditional error-based channel is sufficient to exfiltrate arbitrary column values from the `PEOPLE` table (and, by extension, any table reachable by the underlying database connection), using only the presence or absence of a SQL exception as the oracle.
+
+**Attempted Direct Error-Based Extraction**
+
+A direct error-based extraction technique (forcing a type-conversion exception on the target column, e.g., `CAST(PASSWORD AS INTEGER)`) was also attempted. However, the database's exception message did not reflect the original string value, indicating that this particular HSQLDB version/configuration does not expose source data through type-conversion error messages. As a result, data extraction was instead achieved through the conditional boolean-based technique described above.
+
+**Automated SQL Injection Testing**
+
+SQLmap was used against the affected endpoint using boolean-based, error-based, stacked-query, and time-based techniques. Automated detection was unsuccessful, as sqlmap's default detection logic is based on identifying differences associated with WHERE/HAVING clause conditions and does not natively account for injection points located within an INSERT ... VALUES list.
+
+The vulnerability was instead identified and confirmed through manual testing, source code review, and construction of a custom conditional expression (`CASE WHEN ... THEN ... ELSE (1/0) END`) tailored to the INSERT statement's syntactic context.
+
+#### Impact
+
+The vulnerability allows user-controlled input to interfere with SQL statement execution during administrative account creation, enabling data exfiltration from the underlying database.
+
+Confirmed consequences:
+
+- Confirmed extraction of the `admin` account's credentials (`USER_ID`, `PASSWORD`) stored in the `PEOPLE` table via conditional error-based injection.
+- Confirmed disclosure of internal database structure (table names, column names, database error details) through unhandled exception responses.
+
+Potential consequences (not independently verified, but technically plausible given the confirmed injection channel):
+
+- Extraction of credentials or sensitive data belonging to other application users.
+- Unauthorized modification of database records via stacked queries, if supported by the underlying JDBC configuration.
+- Compromise of database integrity and confidentiality beyond the `PEOPLE` and `ACCOUNTS` tables.
+
+The actual extent of further exploitation depends on database configuration, database user privileges, and whether stacked query execution is supported by the JDBC driver/connection settings.
+
+#### Remediation
+
+- Replace dynamically constructed SQL statements with parameterized queries using `PreparedStatement`.
+- Ensure that all user-controlled values are passed as bound parameters rather than concatenated into SQL statements.
+- Implement server-side allowlist validation for supported account types.
+- Validate that the specified username corresponds to an existing user.
+- Enforce appropriate server-side authentication and authorization for administrative account creation.
+- Apply the principle of least privilege to the application's database account (e.g., restrict read access to tables outside of application scope).
+- Return generic error messages to clients instead of exposing database exception details.
+- Record detailed database exceptions in protected server-side logs, not in the HTTP response body.
+- Store user credentials using a strong, salted password hashing algorithm instead of plaintext (observed during source code review: `PASSWORD VARCHAR(20)` column with no hashing applied).
+- Implement security regression tests to verify that user-controlled input cannot alter SQL statement structure or type-cast behavior.
+
+---
+
+### <li>Finding: Information Disclosure via Verbose Database Error Messages</li>
+
+**Severity:** Medium
+
+**Affected Endpoint:** `POST /altoromutual/admin/addAccount`
+
+**Affected Parameters:** `username`, `accttypes`
+
+**CWE:** CWE-209 (Generation of Error Message Containing Sensitive Information) / CWE-200 (Exposure of Sensitive Information to an Unauthorized Actor)
+
+**OWASP WSTG Reference:** WSTG-ERRH-01 (Testing for Improper Error Handling)
+
+#### Description
+
+The administrative account creation endpoint discloses detailed, unhandled database exception messages directly in the HTTP response body when malformed or unexpected input is submitted.
+
+Source code review of `DBUtil.addAccount()` identified the root cause:
+
+```java
+public static String addAccount(String username, String acctType) {
+    try {
+        Connection connection = getConnection();
+        Statement statement = connection.createStatement();
+        statement.execute("INSERT INTO ACCOUNTS (USERID,ACCOUNT_NAME,BALANCE) VALUES ('"+username+"','"+acctType+"', 0)");
+        return null;
+    } catch (SQLException e) {
+        return e.toString();
+    }
+}
+```
+
+Rather than catching the `SQLException` and returning a generic, user-safe message, the application returns the full `e.toString()` output — the raw JDBC/HSQLDB exception message — which is then rendered directly on the `admin.jsp` page returned to the client.
+
+This behavior allows a user who can reach this endpoint to progressively enumerate internal database implementation details simply by submitting different malformed inputs and observing the resulting error text, without needing any other diagnostic access to the server.
+
+This issue is closely related to, but distinct from, the SQL Injection finding affecting the same endpoint (see "Conditional Error-Based SQL Injection in Administrative Account Creation"). The injection vulnerability allows SQL syntax to be manipulated; this finding concerns the fact that **any** resulting database exception — injection-related or not — is disclosed verbatim to the client. Even if the injection flaw is remediated by switching to parameterized queries, this error-handling weakness would persist unless addressed independently, and would continue to expose internal implementation details for any other error condition (e.g., connection failures, constraint violations, data truncation).
+
+#### Evidence / Proof of Concept
+
+Submitting varied malformed input to the `accttypes` parameter returned the following raw exception messages, each exposing progressively more detail about the underlying database schema and implementation:
+
+**1. SQL syntax error (confirms input reaches the SQL parser):**
+```text
+Error: java.sql.SQLSyntaxErrorException: Syntax error: Encountered "" at line 1, column 142.
+```
+
+**2. Function-parsing error (confirms database engine/dialect — HSQLDB):**
+```text
+Error: java.sql.SQLSyntaxErrorException: Syntax error: Encountered "SUBSTRING" at line 1, column 100.
+```
+
+**3. Schema enumeration — confirms the underlying table name is not `USERS`:**
+```text
+Error: java.sql.SQLSyntaxErrorException: Table/View 'USERS' does not exist.
+```
+
+**4. Schema enumeration — confirms the database does not expose a standard `INFORMATION_SCHEMA`, consistent with an older HSQLDB version:**
+```text
+Error: java.sql.SQLSyntaxErrorException: Schema 'INFORMATION_SCHEMA' does not exist
+```
+
+**5. Structural/type validation errors — confirm column count and column type information:**
+```text
+Error: java.sql.SQLSyntaxErrorException: The number of values assigned is not the same as the number of specified or implied columns.
+Error: java.sql.SQLSyntaxErrorException: Types 'CHAR' and 'INTEGER' are not type compatible. Neither type is assignable to the other type.
+Error: java.sql.SQLDataException: Invalid character string format for type INTEGER.
+```
+
+Through iterative testing of these responses alone (independent of the confirmed SQL injection), a tester was able to determine:
+
+- The application uses HSQLDB as its backing database.
+- The approximate HSQLDB version/configuration (no `INFORMATION_SCHEMA` exposed; non-standard function support).
+- The actual underlying table is named `PEOPLE` rather than the assumed `USERS`.
+- Column count and column data types for the `ACCOUNTS` table.
+
+This information meaningfully reduced the effort required to construct a working SQL injection payload (see related Finding) and would similarly assist an attacker in profiling the database for other attack techniques, independent of whether the injection point itself is later fixed.
+
+#### Impact
+
+- Discloses the backend database engine and version characteristics, narrowing the attack surface an attacker must otherwise fingerprint through blind techniques.
+- Discloses internal schema details (table names, column names, column counts, column data types), directly accelerating the construction of targeted SQL injection payloads (as demonstrated in the related SQL Injection finding).
+- Discloses internal application/library stack trace information (fully qualified exception class names), which can assist an attacker in identifying known vulnerabilities associated with specific library versions.
+- Increases the overall attack surface by providing a reliable, low-effort oracle for iterative probing of backend behavior, even in scenarios where the underlying injection vulnerability is otherwise mitigated.
+
+This finding does not by itself grant data access or allow data modification — its impact is to materially assist and accelerate other attacks (primarily the SQL Injection finding) rather than to constitute a standalone compromise.
+
+#### Remediation
+
+- Do not return raw exception objects (`e.toString()`, stack traces, or driver-level messages) in HTTP responses under any circumstance.
+- Catch exceptions at the servlet/controller layer and return a generic, static error message to the client (e.g., "An error occurred while processing your request. Please contact support.").
+- Log full exception details, including stack traces, to a protected server-side logging mechanism (not accessible to end users) for internal troubleshooting.
+- Apply this remediation independently of, and in addition to, fixing the underlying SQL Injection vulnerability — generic error handling should be enforced as a defense-in-depth control across the entire application, not only on this endpoint.
+- Consider implementing a centralized exception-handling filter/interceptor to ensure consistent, safe error responses across all servlets.
+- Disable detailed server/framework error pages (stack traces, version banners) in any production or production-like environment.
+
+---
+
 </ol>
 
 ## 9. Remediation Roadmap

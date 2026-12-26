@@ -23,10 +23,8 @@ whois demo.testfire.net
 
 **Conclusion:**
 
-No WHOIS registration record was found for the subdomain
-`demo.testfire.net`. WHOIS registration information is
-typically maintained for registered domains such as
-`testfire.net`, rather than individual subdomains.
+No WHOIS registration record was found for the subdomain `demo.testfire.net`. WHOIS registration information is
+typically maintained for registered domains such as `testfire.net`, rather than individual subdomains.
 
 
 #### <li>DNS Enumeration</li>
@@ -55,8 +53,7 @@ dig demo.testfire.net MX
 
 **Conclusion:**
 
-The target resolves to IPv4 address `65.61.137.117`.
-No AAAA, NS, or MX records were returned for the target.
+The target resolves to IPv4 address `65.61.137.117`. No AAAA, NS, or MX records were returned for the target.
 The DNS response references the parent domain's SOA record.
 
 
@@ -120,11 +117,9 @@ ftp.testfire.net
 
 **Conclusion:**
 
-Passive subdomain enumeration identified 35 candidate
-subdomains associated with `testfire.net`.
+Passive subdomain enumeration identified 35 candidate subdomains associated with `testfire.net`.
 
-DNS resolution, service availability, and authorization
-scope have not been established for all discovered hosts.
+DNS resolution, service availability, and authorization scope have not been established for all discovered hosts.
 
 
 #### <li>DNS Zone Transfer (AXFR)</li>
@@ -155,8 +150,7 @@ done
 
 **Conclusion:**
 
-AXFR attempts against all eight authoritative name servers
-were unsuccessful. No DNS zone data was retrieved.
+AXFR attempts against all eight authoritative name servers were unsuccessful. No DNS zone data was retrieved.
 
 
 #### <li>Virtual Host Enumeration</li>
@@ -195,15 +189,12 @@ curl -i -H "Host: meishangshop.com" http://65.61.137.117/
 
 **Conclusion:**
 
-Reverse IP lookup identified seven historically associated
-domains.
+Reverse IP lookup identified seven historically associated domains.
 
-HTTP Host Header testing was performed against three
-candidate domains. All three requests returned HTTP 200
+HTTP Host Header testing was performed against three candidate domains. All three requests returned HTTP 200
 and the Altoro Mutual homepage.
 
-No distinct virtual host was identified during these tests.
-The results are consistent with possible default virtual
+No distinct virtual host was identified during these tests. The results are consistent with possible default virtual
 host behavior.
 
 
@@ -235,11 +226,9 @@ demo.testfire.net
 
 **Conclusion:**
 
-Certificate Transparency log enumeration identified
-`demo.testfire.net`.
+Certificate Transparency log enumeration identified `demo.testfire.net`.
 
-No additional subdomains were discovered through crt.sh.
-This does not rule out the existence of other subdomains.
+No additional subdomains were discovered through crt.sh. This does not rule out the existence of other subdomains.
 
 
 #### <li>Host and Service Fingerprinting</li>
@@ -268,16 +257,13 @@ PORT     STATE  SERVICE    VERSION
 443/tcp  open   ssl/https  Apache-Coyote/1.1
 8080/tcp open   http       Apache Tomcat/Coyote JSP engine 1.1
 
-Warning: OSScan results may be unreliable because
-we could not find at least 1 open and 1 closed port.
+Warning: OSScan results may be unreliable because we could not find at least 1 open and 1 closed port.
 
-OS fingerprint not ideal because:
-Missing a closed TCP port so results incomplete.
+OS fingerprint not ideal because: Missing a closed TCP port so results incomplete.
 
 No OS matches for host.
 
-Nmap done: 1 IP address (1 host up)
-scanned in 17.75 seconds.
+Nmap done: 1 IP address (1 host up) scanned in 17.75 seconds.
 ```
 
 **Manual Verification:**
@@ -305,14 +291,11 @@ scanned in 17.75 seconds.
 
 **Conclusion:**
 
-The target host exposes the Altoro Mutual application
-on TCP ports 80, 443, and 8080.
+The target host exposes the Altoro Mutual application on TCP ports 80, 443, and 8080.
 
-The application appears to use a Java Servlet/JSP
-technology stack, likely hosted on Apache Tomcat.
+The application appears to use a Java Servlet/JSP technology stack, likely hosted on Apache Tomcat.
 
-The underlying operating system and exact Tomcat
-version could not be determined.
+The underlying operating system and exact Tomcat version could not be determined.
 
 
 #### <li>Web Application Firewall (WAF) Detection</li>
@@ -347,16 +330,13 @@ wafw00f demo.testfire.net
 
 **Security Implications:**
 
-No identifiable WAF protection was observed during
-this test.
+No identifiable WAF protection was observed during this test.
 
-Input validation and injection vulnerabilities will
-be evaluated during Phase 5.
+Input validation and injection vulnerabilities will be evaluated during Phase 5.
 
 **Conclusion:**
 
-WAFW00F did not detect a recognizable Web Application
-Firewall protecting demo.testfire.net.
+WAFW00F did not detect a recognizable Web Application Firewall protecting demo.testfire.net.
 
 
 #### <li>HTTPS Certificate and Response Header Inspection</li>
@@ -845,6 +825,7 @@ Manually verify any candidate parameters using Burp Repeater.
 | /altoromutual/sendFeedback | JSP and Servlet Source Code Review | No additional hidden parameters identified in the reviewed code. Parameters `cfile` and `submit` are present in the baseline request but are not read by the Servlet. |
 | /altoromutual/bank/ccApply | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. Parameter `Submit` is defined in the form but is not read by the Servlet. |
 | /altoromutual/doSubscribe | Servlet Source Code Review | No additional hidden parameters identified. The Servlet only reads the txtEmail parameter. |
+| /altoromutual/admin/addAccount | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. |
 
 Do parameter fuzzing using command ffuf, no additional parameter identified
 ```
@@ -923,6 +904,12 @@ Test each parameter under four conditions: present with a valid value (baseline)
 | txtEmail | 200 Thank you | 302 redirect to index.jsp | 302 redirect to index.jsp | First Value Wins |
 | btnSubmit | 200 Thank you | 200 Thank you | 200 Thank you |200 Thank you |
 
+**Endpoint:** POST /altoromutual/admin/addAccount
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| username | 302 admin.jsp | 302 admin.jsp with application-level error   |  302 admin.jsp with application-level error | First Value Wins |
+| accttypes | 302 admin.jsp  | 302 admin.jsp with application-level error  |  302 admin.jsp with application-level error | First Value Wins |
 
 <li>Parameter Value & Type Fuzzing</li>
 
@@ -1184,6 +1171,23 @@ No additional security vulnerabilities were confirmed during parameter value and
 | btnSubmit | Special Characters | special-chars.txt | 200 | Thank you. Your email gbshanshan@gmail.com has been accepted. |
 | btnSubmit | Encoding & Unicode | encoding.txt | 200 | Thank you. Your email gbshanshan@gmail.com has been accepted. |
 | btnSubmit | Length Boundary | length-boundary.txt | 200 | Thank you. Your email gbshanshan@gmail.com has been accepted. |
+
+
+**Endpoint:** POST /altoromutual/admin/addAccount
+
+| Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| username | Invalid Format | | | |
+| username | Unexpected Value | | | |
+| username | Special Characters | special-chars.txt | | |
+| username | Encoding & Unicode | encoding.txt | | |
+| username | Length Boundary | length-boundary.txt  | | |
+| accttypes | Invalid Format | | | |
+| accttypes | Unexpected Value | | | |
+| accttypes | Special Characters | special-chars.txt | | |
+| accttypes | Encoding & Unicode | encoding.txt | | |
+| accttypes | Length Boundary | length-boundary.txt  | | |
+
 
 **Testing Notes:**
 
