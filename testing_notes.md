@@ -1284,6 +1284,19 @@ Manually verify anomalous behavior and document the results.
 | /altoromutual/doSubscribe | CONNECT |501 | HTTP requests using the CONNECT method are not supported |
 | /altoromutual/doSubscribe | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
 
+| Endpoint | HTTP Method | Status Code | Observation |
+|---|---|---|---|
+| /altoromutual/admin/addAccount | POST (Baseline) | 302 | admin.jsp |
+| /altoromutual/admin/addAccount | GET | 405 | |
+| /altoromutual/admin/addAccount | PUT | 405 | |
+| /altoromutual/admin/addAccount | PATCH | 501 | Method [PATCH] is not implemented by this Servlet for this URI |
+| /altoromutual/admin/addAccount | DELETE |405 | |
+| /altoromutual/admin/addAccount | HEAD | | 405 |
+| /altoromutual/admin/addAccount | OPTIONS | 200 | Returns Allow header: POST, OPTIONS |
+| /altoromutual/admin/addAccount | TRACE |405 | |
+| /altoromutual/admin/addAccount | CONNECT | 501 | HTTP requests using the CONNECT method are not supported |
+| /altoromutual/admin/addAccount | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
+
 
 #### <li> Data Format Enumeration / Fuzzing</li>
 
@@ -1376,6 +1389,17 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/doSubscribe | Data Format Fuzzing | Plain Text | 302 | redirect to index.jsp |
 | /altoromutual/doSubscribe | Data Format Fuzzing | Binary Data | 302 | redirect to index.jsp |
 
+**Endpoint:** POST /altoromutual/admin/addAccount
+
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/admin/addAccount | Data Format Fuzzing | URL-Encoded Form (Baseline) | 302 | admin.jsp |
+| /altoromutual/admin/addAccount | Data Format Fuzzing | JSON | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addAccount | Data Format Fuzzing | Multipart Form | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addAccount | Data Format Fuzzing | XML (application/xml) | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addAccount | Data Format Fuzzing | XML (application/xml) | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addAccount | Data Format Fuzzing | Plain Text | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addAccount | Data Format Fuzzing | Binary Data | 302 | admin.jsp with application-level error |
 
 </ol >
 
@@ -1396,7 +1420,7 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | Session Timeout	| Hybrid| 
 | Logout Invalidation	| Black-box| 
 | Concurrent Sessions	| Black-box| 
-| Session Invalidation after Password Change	| Black-box| | 
+| Session Invalidation after Password Change | Black-box| | 
 | Session Puzzling	| Code Review + Dynamic Validation| 
 
 <ol type="a">
@@ -1565,6 +1589,17 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/doSubscribe | Invalid JSESSIONID Cookie | 200 Thank you |
 
 
+**Endpoint:** POST /altoromutual/admin/addAccount
+
+| Endpoint | Test Case | Application Behavior |
+|---|---|---|
+| /altoromutual/admin/addAccount | Remove AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/addAccount | Remove JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/admin/addAccount | Empty AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/addAccount | Empty JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/admin/addAccount | Invalid AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/addAccount | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
+
 ##### Authorization Enforcement
 
 | Username| Role | Bank Accounts | Available Balances |
@@ -1630,6 +1665,20 @@ No authorization enforcement testing was performed because no protected resource
 Not Applicable - This endpoint provides public functionality
 and does not involve user-specific resources or role-based
 access restrictions.
+
+<li>POST /altoromutual/admin/addAccount</li>
+<b>Privilege Escalation Testing</b>
+
+| Test Case | Testing Action | Expected Result | Actual Result |
+|---|---|---|---|
+| Authorized Access | User Admin → Account admin | Granted | Pass |
+| Vertical Privilege Escalation | User sspeed → Account sspeed | Denied | Fail |
+| Vertical + Horizontal Privilege Escalation | User sspeed → Account jsmith | Denied | Fail |
+| Vertical + Horizontal Privilege Escalation | User jsmith → Account sspeed | Denied | Fail |
+| Vertical Privilege Escalation (targeting admin) | User sspeed → Account admin | Denied | Fail |
+| Unauthenticated Access | No session → Account admin | Denied | Pass |
+
+
 
 <b>Client-Side Authorization Tampering</b>
 
@@ -1730,6 +1779,25 @@ sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
 | SQL Injection | Not Detected | Automated testing using sqlmap identified no injectable parameters. Source code review confirmed that no database operations or SQL execution sinks exist within the reviewed Servlet. |
 | Reflected XSS | Not Detected | All tested XSS payloads were rejected by server-side email format validation, resulting in HTTP 302 redirects to index.jsp. No JavaScript execution was observed. |
 
+**Endpoint:** POST /altoromutual/admin/addAccount
+
+| Test Case | Testing Result | Notes / Evidence |
+|---|---|---|
+| SQL Injection | Confirmed | See detailed vulnerability findings. |
+| CSRF | Confirmed | See detailed vulnerability findings. |
+| XXE | Not Applicable | No XML parsing involved; request body is x-www-form-urlencoded. |
+| Broken Access Control / Privilege Escalation | Confirmed | See detailed vulnerability findings. |
+| SSTI | Not Applicable | No template engine processes user input. |
+| HTTP Parameter Pollution (HPP) | Not Detected | Duplicate `accttypes` parameters in a single request caused the server to silently use only the first occurrence (see earlier debugging where this caused an unintended empty-value submission). |
+| NoSQL Injection | Not Applicable | Backend is a relational database (HSQLDB), not NoSQL. |
+| Stored XSS | Confirmed | See detailed vulnerability findings. |
+| Command Injection | Not Applicable | No evidence of OS command execution (`Runtime.exec`, `ProcessBuilder`) in the reviewed code path. |
+| LDAP Injection | Not Applicable | No LDAP backend involved in this functionality. |
+| XPath Injection | Not Applicable | No XML/XPath processing involved. |
+| Mass Assignment | Not Applicable | Only two well-defined parameters accepted; no object-binding framework in use. |
+| Open Redirect | Not Applicable | No redirect/URL parameter present in this endpoint. |
+
+
 **Conclusion:**
 
 No SQL injection vulnerabilities were detected through automated testing of the identified injection points.
@@ -1776,6 +1844,12 @@ Not Applicable
 
 Not Applicable
 
+**Endpoint:** POST /altoromutual/admin/addAccount
+
+| Test Case | Application Behavior |
+|---|---|
+| Business Logic — Function Usage Limits (Duplicate Accounts / Rate Limiting) | Not Tested 
+|
 
 #### 6.2 Cross-Endpoint Business Logic & Workflow Testing
 

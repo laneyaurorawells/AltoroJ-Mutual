@@ -2235,6 +2235,239 @@ This finding does not by itself grant data access or allow data modification —
 
 ---
 
+### <li>Finding: Cross-Site Request Forgery (CSRF) in Administrative Account Creation</li>
+
+**Severity:** High
+
+**Affected Endpoint:** `POST /altoromutual/admin/addAccount`
+
+**Affected Parameters:** `username`, `accttypes`
+
+**CWE:** CWE-352 (Cross-Site Request Forgery)
+
+**OWASP WSTG Reference:** WSTG-SESS-05 (Testing for Cross Site Request Forgery)
+
+#### Description
+
+The administrative account creation endpoint is vulnerable to Cross-Site Request Forgery. The `admin.jsp` "Add an account to an existing user" form submits a standard `POST` request authenticated solely via the `JSESSIONID` session cookie, with no anti-CSRF token, no `SameSite` cookie, no `Origin`/`Referer` validation, and no re-authentication step.
+
+As a result, if an authenticated administrator visits an attacker-controlled web page (or opens a malicious email/link) while their administrative session is active in the same browser, the browser will automatically attach the valid session cookie to a forged cross-origin request, causing the server to process it as a legitimate, authenticated administrative action.
+
+This allows an attacker to perform privileged account-management actions — such as adding accounts to arbitrary users or (per the related password-change functionality on the same page) potentially modifying user passwords — without the administrator's knowledge or consent, simply by getting them to load a malicious page while logged in.
+
+#### Evidence / Proof of Concept
+
+The following CSRF proof-of-concept HTML, generated via Burp Suite Professional's "Generate CSRF PoC" feature from the captured `addAccount` request, was hosted and opened in the same browser session as an authenticated `administrator` session:
+
+```html
+<html>
+  <body>
+    <form action="http://127.0.0.1:8082/altoromutual/admin/addAccount" method="POST">
+      <input type="hidden" name="username" value="sspeed" />
+      <input type="hidden" name="accttypes" value="IRA" />
+      <input type="submit" value="Submit request" />
+    </form>
+    <script>
+      document.forms[0].submit();
+    </script>
+  </body>
+</html>
+```
+
+**Observed Result:**
+
+Upon loading this page, the form auto-submitted via the embedded script without any user interaction beyond opening the page. The browser automatically attached the active `JSESSIONID` session cookie to the cross-origin request. The server processed the request as a legitimate authenticated administrative action, and a new `IRA` account was successfully added to the `sspeed` user account — confirmed by subsequently reviewing `sspeed`'s account list and observing the new account.
+
+This confirms that:
+
+- The endpoint performs no validation of a CSRF token.
+- The endpoint performs no validation of the `Origin` or `Referer` headers to confirm the request originated from the application itself.
+- Session cookie behavior does not prevent the cookie from being sent on a cross-origin, auto-submitted POST request (consistent with a missing or permissive `SameSite` cookie attribute).
+- No re-authentication, confirmation step, or secondary verification is required before a privileged account-modification action is executed.
+
+#### Impact
+
+An attacker who can induce a logged-in administrator to visit an attacker-controlled page (via phishing, a malicious link, a compromised third-party site, or an embedded malicious ad/iframe) can silently perform privileged actions on their behalf, including but not limited to:
+
+- Adding arbitrary account types to any existing user account.
+- Potentially changing any user's password via the same page's "Change user's password" form, using an identical attack pattern — which could lead to full account takeover of any user, including other administrators, if that form shares the same lack of CSRF protection.
+- Performing these actions entirely without the administrator's awareness, as the forged request completes silently in the background with no visible page transition required (per the PoC's use of `history.pushState` to mask navigation).
+
+Because this endpoint is reachable by an authenticated administrative session, the practical impact is equivalent to the attacker temporarily borrowing the administrator's privileges for a single forged action — including, in combination with the related SQL Injection finding, potentially chaining a forged request to trigger data exfiltration without the administrator ever knowingly submitting an injection payload themselves.
+
+#### Remediation
+
+- Implement anti-CSRF tokens (synchronizer token pattern) on all state-changing forms, including `admin.jsp`'s account-creation and password-change forms, and validate the token server-side on every request.
+- Set the `SameSite` attribute on session cookies to `Strict` or `Lax` to prevent the browser from attaching the session cookie to cross-origin requests.
+- Validate the `Origin` and/or `Referer` header
+
+---
+
+### <li>Finding: Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint</li>
+
+**Severity:** Critical
+
+**Affected Endpoint:** `POST /altoromutual/admin/addAccount`
+
+**Affected Parameters:** `username`, `accttypes`
+
+**CWE:** CWE-862 (Missing Authorization) / CWE-285 (Improper Authorization)
+
+**OWASP Top 10 Reference:** A01:2021 – Broken Access Control
+
+**OWASP WSTG Reference:** WSTG-ATHZ-02 (Testing for Bypassing Authorization Schema), WSTG-ATHZ-03 (Testing for Privilege Escalation)
+
+#### Description
+
+The administrative account-management endpoint `/altoromutual/admin/addAccount` performs no server-side authorization check to verify that the requesting session belongs to a user with administrative privileges.
+
+While the application's navigation UI only displays the "ADMINISTRATION" menu (and the `admin.jsp` page containing the "Add an account to an existing user" form) to users logged in as `administrator`, this restriction exists **only at the presentation layer**. The underlying endpoint itself accepts and fully processes requests from any authenticated session, regardless of the account's assigned role.
+
+Testing confirmed that a standard, non-administrative user account (`sspeed`) was able to:
+
+1. **Vertical privilege escalation** — directly invoke the administrative `addAccount` endpoint using their own, non-administrative session, successfully adding a new account type to their own user record (an action that should require administrative privileges).
+2. **Horizontal + vertical privilege escalation (combined)** — using that same non-administrative session, add a new account type to a **different** user's record (`jsmith`), despite having no legitimate relationship to or administrative authority over that account.
+
+This confirms that the endpoint relies solely on the presence of a valid, authenticated session (`JSESSIONID`) and performs no check of the session's associated role (e.g., `admin` vs. `user`, per the `ROLE` column observed in the `PEOPLE` table during source code review) before executing privileged account-management logic.
+
+#### Evidence / Proof of Concept
+
+**Test 1 — Vertical Privilege Escalation (non-admin user targeting their own account)**
+
+Request sent using a valid session belonging to the non-administrative user `sspeed`:
+
+```http
+POST /altoromutual/admin/addAccount HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Cookie: JSESSIONID=<SSPEED_SESSION_TOKEN>
+
+username=sspeed&accttypes=IRA
+```
+
+**Result:** the request succeeded, and a new IRA account was added to the `sspeed` user's account list, despite `sspeed` holding only standard user privileges (`ROLE = 'user'` per the `PEOPLE` table schema).
+
+**Test 2 — Combined Horizontal and Vertical Privilege Escalation (non-admin user targeting another user's account)**
+
+Using the same `sspeed` session, the `username` parameter was changed to target a different user account:
+
+```http
+POST /altoromutual/admin/addAccount HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Cookie: JSESSIONID=<SSPEED_SESSION_TOKEN>
+
+username=jsmith&accttypes=IRA
+```
+
+**Result:**  the request succeeded, and a new IRA account was added to the `jsmith` user's account list, confirming that `sspeed`'s non-administrative session was able to perform an administrative action affecting an entirely unrelated user account.
+
+Both tests were repeated and confirmed consistent with the behavior observed in the `administrator`-authenticated baseline request documented in the related SQL Injection and CSRF findings, demonstrating that the endpoint's behavior is identical regardless of the requesting user's actual role.
+
+**Test 3 — Standard user escalating against the administrator account itself**
+
+Using the same `sspeed` session, the `username` parameter was set to target the `administrator` account directly:
+
+```http
+POST /altoromutual/admin/addAccount HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Cookie: JSESSIONID=<SSPEED_SESSION_TOKEN>
+
+username=admin&accttypes=IRA
+```
+
+**Result:** The request succeeded, and a new IRA account was added to the `admin` user's own account list — confirming that a standard, non-administrative user session can modify data belonging to the highest-privileged account in the application, not merely accounts of equal or lower privilege.
+
+
+#### Impact
+
+This is a critical access control failure with severe downstream consequences:
+
+- **Any authenticated user, regardless of role, can perform administrative account-management actions**, completely undermining the application's role-based access control model.
+- Combined with the related CSRF finding, the practical attack surface is significantly worsened: an attacker no longer needs to compromise or forge a request from an **administrator's** session specifically — forging a request from **any** authenticated user's session (including the lowest-privileged accounts) is sufficient to achieve the same privileged outcome, substantially lowering the bar for exploitation.
+- If the same lack of server-side authorization extends to the "Change user's password" functionality on the same `admin.jsp` page (not independently verified in this test, but sharing the same servlet and session-handling logic), any authenticated user could potentially reset the password of **any other user, including other administrators**, leading to full account takeover across the application.
+- Combined with the confirmed SQL Injection finding on this same endpoint, any authenticated user — not just an administrator — can leverage the conditional error-based injection technique to exfiltrate arbitrary data from the underlying database, further amplifying the severity of that finding.
+- The access control failure is not limited to peer-level accounts — a standard user session was able to modify data belonging to the `administrator` account itself. This demonstrates that the missing authorization check applies uniformly regardless of the relative privilege level of the requester or the target, meaning the lowest-privileged account in the application has effectively unrestricted write access to every other account, including the highest-privileged one.
+
+
+#### Remediation
+
+- Implement server-side authorization checks on every request to `/admin/*` endpoints, verifying that the authenticated session's associated role (e.g., the `ROLE` column in the `PEOPLE` table) is `admin` before processing the request. Do not rely on UI-level hiding of menu items as an access control mechanism.
+- Apply this authorization check consistently across **all** functionality exposed under the `/admin/` path, including the password-change functionality, not only the account-creation endpoint tested here.
+- Implement this check centrally (e.g., via a servlet filter or interceptor bound to the `/admin/*` URL pattern) rather than relying on per-servlet, ad hoc checks, to prevent future endpoints from being added without authorization enforcement.
+- Return an explicit `403 Forbidden` response (or equivalent) for unauthorized access attempts, and log such attempts for security monitoring purposes.
+- Conduct a full authorization review of all other administrative functionality to identify any additional endpoints suffering from the same missing function-level access control.
+- Treat this finding as a priority remediation item, as it fundamentally undermines the effectiveness of the role-based access control model and significantly amplifies the severity of the other findings in this report (SQL Injection, CSRF).
+
+---
+
+### <li>Finding: Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation</li>
+
+**Severity:** Critical (when chained with the confirmed Broken Access Control finding on the same endpoint)
+
+**Affected Endpoint:** `POST /altoromutual/admin/addAccount` (injection point); rendered at `/altoromutual/bank/main.jsp` and the account summary "View Account Details" dropdown (execution point)
+
+**Affected Parameter:** `accttypes`
+
+**CWE:** CWE-79 (Improper Neutralization of Input During Web Page Generation)
+
+**OWASP WSTG Reference:** WSTG-INPV-02 (Testing for Stored Cross Site Scripting)
+
+#### Description
+
+The `accttypes` parameter accepted by the administrative account-creation endpoint is stored verbatim into the `ACCOUNT_NAME` column of the `ACCOUNTS` table without any input validation, sanitization, or allowlist enforcement (as previously noted in the SQL Injection finding). This value is subsequently rendered, without output encoding, inside the "View Account Details" account-selection dropdown on the account summary page (`/altoromutual/bank/main.jsp`).
+
+Because the stored value is injected directly into the page's HTML without HTML-entity encoding, an attacker can submit a value containing an executable `<script>` payload as the account type. The payload is persisted in the database and subsequently executes in the browser of **any user who views the account to which it was added** — not merely the user who submitted it — making this a persistent (stored) XSS vulnerability rather than a reflected one.
+
+#### Evidence / Proof of Concept
+
+**Request:**
+
+```http
+POST /altoromutual/admin/addAccount HTTP/1.1
+Host: 127.0.0.1:8082
+Content-Type: application/x-www-form-urlencoded
+Cookie: JSESSIONID=<SESSION_TOKEN>
+
+username=admin&accttypes=IRA<script>alert(1)</script>
+```
+
+**Response:**
+
+```http
+HTTP/1.1 302
+Location: admin.jsp
+Content-Length: 0
+```
+
+The request completed successfully with no input validation rejecting the `<script>` payload, consistent with the previously documented absence of an allowlist on `accttypes`.
+
+**Execution confirmed:** Upon subsequently loading `http://127.0.0.1:8082/altoromutual/bank/main.jsp` (the account summary page for the `admin` user), a JavaScript `alert(1)` dialog fired automatically, confirming that the injected payload was rendered and executed as live script in the context of the application's origin, rather than being displayed as inert text.
+
+This confirms:
+- The `ACCOUNT_NAME` value is rendered without HTML-entity encoding in the account-selection dropdown.
+- The injected script executes in the security context (origin, session, cookies) of whichever user views that account — in this case, within the `admin` user's own authenticated session.
+
+#### Impact
+
+This finding is severe in isolation, and **critical when chained with the previously confirmed Broken Access Control finding** on this same endpoint:
+
+- **Standalone impact:** Any user able to reach this endpoint can plant persistent JavaScript that executes in the browser of any other user who later views the affected account — enabling session token theft (via `document.cookie`, if the session cookie is not flagged `HttpOnly`), credential harvesting via injected fake login forms, or silent execution of authenticated actions on the victim's behalf.
+- **Chained impact (critical):** Because the related Broken Access Control finding confirmed that a standard, non-administrative user (`sspeed`) can invoke this same endpoint to add an account — including an account on the `administrator`'s own user record — a low-privileged attacker can combine the two flaws to plant this XSS payload directly into the `administrator`'s account. The payload then executes automatically the next time the administrator performs a routine action (viewing their own account summary), with no social engineering, phishing, or suspicious link required. This effectively allows a low-privileged authenticated user to achieve script execution in the administrator's browser session, which — combined with the confirmed absence of CSRF protection and the confirmed absence of server-side authorization checks on other administrative actions — can be leveraged to perform arbitrary administrative actions (e.g., creating further accounts, modifying other users' data, or exfiltrating data via the confirmed SQL Injection finding) entirely within the administrator's authenticated context, without the administrator's knowledge.
+- This represents a full privilege-escalation chain: **low-privileged user → stored XSS planted in admin's own account → script executes in admin's session → attacker-controlled actions performed with administrative privileges.**
+
+#### Remediation
+
+- Apply context-appropriate output encoding (HTML-entity encoding) to all user-controlled data before rendering it in HTML, including the `ACCOUNT_NAME` value wherever it is displayed (account dropdowns, account summaries, transaction history, or any other page referencing account names).
+- Use a vetted, context-aware output-encoding library (e.g., OWASP Java Encoder) rather than ad hoc or manual escaping.
+- Implement server-side input validation with an allowlist for the `accttypes` parameter (also recommended in the related SQL Injection finding), rejecting any value containing HTML/script metacharacters before it is ever persisted.
+- Set the `HttpOnly` attribute on session cookies to reduce the impact of any residual XSS by preventing script-based access to `document.cookie`.
+- Implement a restrictive Content-Security-Policy (CSP) header to limit the capability of any injected script (e.g., disallowing inline script execution) as a defense-in-depth measure.
+- Remediate this finding in conjunction with the related Broken Access Control finding — fixing only one of the two still leaves a viable (if more limited) attack path through the other.
+
+---
+
 </ol>
 
 ## 9. Remediation Roadmap
