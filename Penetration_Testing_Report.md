@@ -35,34 +35,32 @@
 
 ## 1. Executive Summary
 
-This penetration test assessed the AltoroJ web application across a local
-lab deployment and a remote demo deployment. The assessment examined
-whether security weaknesses could expose customer information, allow
-unauthorized use of banking functions, or compromise the integrity of
-account and transaction data.
-
-<!-- After testing, summarize the most significant confirmed findings,
-identify the affected environments, and state the top remediation priority. -->
+The assessment identified **30 confirmed findings** in AltoroJ. The most serious risks involve unauthorized access to customer accounts and administrative functions. The first remediation priority is to ensure that the server verifies who is making each request and what that person is allowed to do.
 
 ### 1.1 Assessment Overview
 
-[Summarize the purpose, scope, and nature of the assessment. Identify the application as a deliberately vulnerable training application and describe the authorized lab context.]
+AltoroJ is a deliberately vulnerable banking application used for security training. The assessment examined how well it protects customer information, account access and transaction integrity. The assessor used designated
+demo accounts and synthetic data in a self-managed lab, supported by a focused review of the application source code.
+
+The public demo became unavailable during early testing. Work continued in the local lab. The remote version and configuration could not be verified, so the local results cannot be generalized to the public demo.
 
 ### 1.2 Overall Security Posture
 
-[Summarize the overall security posture based on confirmed findings and tested scope.]
+The tested controls did not reliably separate customer and administrator privileges or restrict access to individual accounts. In a banking environment, these weaknesses could compromise both customer privacy and the accuracy of financial records.
+
+Of the 30 findings, **7 are Critical, 10 High, 8 Medium and 4 Low**. The remaining finding, F-006, is rated **Low/Informational**. These counts include preliminary ratings and a conditional Critical rating for F-022. Confirmation of a finding does not establish that every potential financial impact occurred.
 
 ### 1.3 Key Risks
 
-- [Key risk 1]
-- [Key risk 2]
-- [Key risk 3]
+- **Account control.** Weak authentication and authorization could allow someone to take control of an account or exercise administrative privileges.
+- **Customer privacy.** Inadequate access checks and unmasked card numbers could expose sensitive financial information.
+- **Transaction integrity.** Weak safeguards around transfers could allow unintended transactions or discrepancies in account records.
 
 ### 1.4 Key Recommendations
 
-- [Recommendation 1]
-- [Recommendation 2]
-- [Recommendation 3]
+1. **Restore access controls first.** Require server-side permission and account ownership checks for sensitive actions. Use parameterized database queries throughout the application.
+2. **Protect customer data.** Mask card numbers, limit sensitive data in responses and keep internal error details out of customer-facing pages.
+3. **Safeguard transfers.** Verify customer intent, validate amounts and apply related balance changes as a single transaction. Include these safeguards in regression tests before closing the findings.
 
 ## 2. Assessment Objectives
 
@@ -146,8 +144,6 @@ Designated demonstration accounts and synthetic banking data are used within the
 
 ### 4.2 Technology Stack
 
-### 4.2 Technology Stack
-
 | Component | Technology | Evidence / Confidence |
 |---|---|---|
 | Frontend | HTML, CSS, JavaScript | HTML responses, JavaScript discovery, and frontend source code / High |
@@ -226,20 +222,14 @@ the intended access boundaries between these user roles.
 
 ### 5.1 Methodology and References
 
-The assessment follows a structured, risk-based penetration
-testing methodology, incorporating applicable test cases from
-the OWASP Web Security Testing Guide (WSTG).
+The assessment follows a structured, risk-based penetration testing methodology, incorporating applicable test cases from the OWASP Web Security Testing Guide (WSTG).
 
-The methodology combines manual security testing, automated
-security testing, and security-focused source code review.
+The methodology combines manual security testing, automated security testing, and security-focused source code review.
 
-Testing techniques are selected based on application
-functionality, available source code, attack surface,
+Testing techniques are selected based on application functionality, available source code, attack surface,
 business criticality, and identified security risks.
 
-The testing phases are iterative and may overlap.
-Potential vulnerabilities identified during any phase
-are manually validated and documented where applicable.
+The testing phases are iterative and may overlap. Potential vulnerabilities identified during any phase are manually validated and documented where applicable.
 
 #### Methodology Reference
 
@@ -295,14 +285,11 @@ are manually validated and documented where applicable.
 
 ### 5.3 Testing Coverage
 
-The following testing coverage matrices summarize the security
-testing activities performed during the assessment.
+The following testing coverage matrices summarize the security testing activities performed during the assessment.
 
-Testing depth is determined by application functionality,
-business criticality, attack surface, and identified security risks.
+Testing depth is determined by application functionality, business criticality, attack surface, and identified security risks.
 
-Detailed test cases, HTTP requests and responses, and supporting
-evidence are maintained in the assessment testing notes.
+Detailed test cases, HTTP requests and responses, and supporting evidence are maintained in the assessment testing notes.
 
 #### 5.3.1 Application-Level Testing
 
@@ -381,15 +368,15 @@ evidence are maintained in the assessment testing notes.
 
 ### 7.1 Findings by Severity
 
-All 30 findings in Section 8 are confirmed. The totals include preliminary and provisional ratings. F-006 is awaiting a severity rating. The Critical count includes F-022 under the condition stated in its detailed finding.
+All 30 findings in Section 8 are confirmed. The totals include preliminary and provisional ratings. F-006 is counted once under Low/Informational, separately from Low and Informational. The Critical count includes F-022 under the condition stated in its detailed finding.
 
-| Critical | High | Medium | Low | Informational | TBD | Total |
+| Critical | High | Medium | Low | Informational | Low/Informational | Total |
 |---|---|---|---|---|---|---|
 | 7 | 10 | 8 | 4 | 0 | 1 | 30 |
 
 ### 7.2 Confirmed Findings
 
-Each ID links to its detailed finding in Section 8. TBD indicates a pending asset assignment, severity rating or CVSS score.
+Each ID links to its detailed finding in Section 8. TBD indicates a pending asset assignment or CVSS score.
 
 | Finding ID | Vulnerability | Affected Asset | Severity | CVSS | Status |
 |---|---|---|---|---|---|
@@ -398,7 +385,7 @@ Each ID links to its detailed finding in Section 8. TBD indicates a pending asse
 | [F-003](#detail-cand-002) | IDOR via Client-Controlled Account Cookie | A-02 | Critical (Provisional) | TBD | Confirmed |
 | [F-004](#detail-f-002) | Information Disclosure via Improper Error Handling | A-02 | Low | TBD | Confirmed |
 | [F-005](#detail-cand-003) | Race Condition in Fund Transfer Leading to Double-Spending | A-02 | Critical | TBD | Confirmed |
-| [F-006](#detail-cand-004) | Potential Session Fixation Due to Missing Session ID Rotation | A-02 | TBD | TBD | Confirmed |
+| [F-006](#detail-cand-004) | Potential Session Fixation Due to Missing Session ID Rotation | A-02 | Low/Informational | TBD | Confirmed |
 | [F-007](#detail-f-003) | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | TBD | Confirmed |
 | [F-008](#detail-f-004) | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | TBD | Confirmed |
 | [F-009](#detail-cand-005) | Improper Monetary Input Validation Allows NaN Transfer Amounts | A-02 | Medium (Preliminary) | TBD | Confirmed |
@@ -444,15 +431,11 @@ Each heading uses the identifier from Section 7. Candidate and DOC entries are e
 
 #### Description
 
-The `doTransfer` endpoint accepts both GET and POST requests
-for fund transfer operations. This violates RFC 9110 §9.2.1,
-which defines GET as a safe HTTP method that should not be
-used to request state changes.
+The `doTransfer` endpoint accepts both GET and POST requests for fund transfer operations. This violates RFC 9110 §9.2.1, which defines GET as a safe HTTP method that should not be used to request state changes.
 
 #### Evidence
 
-The original POST request was converted into a GET request
-with parameters moved to the query string.
+The original POST request was converted into a GET request with parameters moved to the query string.
 
 ```http
 GET /altoromutual/bank/doTransfer?fromAccount=800003&toAccount=800002&transferAmount=200&transfer=Transfer+Money HTTP/1.1
@@ -460,18 +443,15 @@ Host: 127.0.0.1:8082
 Cookie: JSESSIONID=...
 ```
 
-The application returned the same transfer success message
-as the POST request.
+The application returned the same transfer success message as the POST request.
 
 Actual account balance changes are pending verification.
 
 #### Impact
 
-Allowing fund transfers via GET increases the potential
-attack surface for CSRF and unintended transactions.
+Allowing fund transfers via GET increases the potential attack surface for CSRF and unintended transactions.
 
-Transaction parameters may also be exposed through browser
-history, server logs, and intermediary systems.
+Transaction parameters may also be exposed through browser history, server logs, and intermediary systems.
 
 #### Remediation
 
@@ -602,20 +582,15 @@ fromAccount=800002&toAccount=800001&transferAmount=<amount>&transfer=Transfer+Mo
 
 **Observed Result:**
 
-The server accepted account `800002`, which belongs to
-`jsmith`, as the source account and returned a successful
-transfer message for the transfer into `admin`'s account
-`800001`.
+The server accepted account `800002`, which belongs to `jsmith`, as the source account and returned a successful
+transfer message for the transfer into `admin`'s account `800001`.
 
-Actual account balance changes and transaction records
-are pending verification.
+Actual account balance changes and transaction records are pending verification.
 
 #### Impact
 
-An authenticated attacker may bypass account-level
-authorization controls and transfer funds from other
-users' bank accounts into their own account, potentially
-resulting in financial loss and compromising the
+An authenticated attacker may bypass account-level authorization controls and transfer funds from other
+users' bank accounts into their own account, potentially resulting in financial loss and compromising the
 integrity of financial transactions.
 
 #### Remediation
@@ -643,15 +618,12 @@ integrity of financial transactions.
 
 #### Description
 
-The application fails to properly handle invalid numeric
-input. When a non-numeric value is submitted, the server
-returns an HTTP 500 response containing a detailed Java
-stack trace.
+The application fails to properly handle invalid numeric input. When a non-numeric value is submitted, the server
+returns an HTTP 500 response containing a detailed Java stack trace.
 
 #### Evidence
 
-Submitting `transferAmount=abc` triggers the following
-error:
+Submitting `transferAmount=abc` triggers the following error:
 
 ```java
 java.lang.NumberFormatException: For input string: "abc"
@@ -662,8 +634,7 @@ com.ibm.security.appscan.altoromutual.servlet.TransferServlet.doPost(TransferSer
 
 #### Impact
 
-An attacker may obtain internal implementation details,
-including application class names, method names, and source
+An attacker may obtain internal implementation details, including application class names, method names, and source
 code line numbers, which could facilitate further attacks.
 
 #### Remediation
@@ -733,28 +704,22 @@ This allows an attacker to withdraw significantly more than an account's actual 
 
 **Validation Endpoint:** /altoromutual/bank/showAccount
 
-**Status:** Missing Session ID Rotation Confirmed;
-Exploitability Pending Validation
+**Status:** Missing Session ID Rotation Confirmed; Exploitability Pending Validation
 
-**Severity:** TBD
+**Severity:** Low/Informational
 
 #### Description
-The application does not regenerate the JSESSIONID
-upon successful authentication. Additionally, the same
-session ID regains authenticated access after logout
-and subsequent re-authentication.
+The application does not regenerate the JSESSIONID upon successful authentication. Additionally, the same
+session ID regains authenticated access after logout and subsequent re-authentication.
 
 #### Impact
-A previously known or compromised session ID may
-regain authenticated access, introducing potential
-session fixation and session hijacking risks.
+A previously known or compromised session ID may regain authenticated access, introducing potential session fixation and session hijacking risks.
 
 #### Remediation
 - Regenerate the session ID upon successful authentication.
 - Regenerate the session ID upon privilege changes.
 - Invalidate the server-side session upon logout.
-- Ensure previously issued session IDs cannot regain
-  authenticated access.
+- Ensure previously issued session IDs cannot regain authenticated access.
 
 ---
 
@@ -866,16 +831,13 @@ The vulnerability requires only a valid authenticated session and knowledge of a
 
 #### Description
 
-The application exposes full credit card numbers in the
-account selection dropdown menu and the corresponding
+The application exposes full credit card numbers in the account selection dropdown menu and the corresponding
 HTTP response body.
 
-Although displaying available accounts is a legitimate
-business requirement, exposing full credit card numbers
+Although displaying available accounts is a legitimate business requirement, exposing full credit card numbers
 for account selection is unnecessary.
 
-The application should mask credit card numbers on the
-server side and use internal account identifiers for
+The application should mask credit card numbers on the server side and use internal account identifiers for
 account selection.
 
 #### Remediation
@@ -904,15 +866,11 @@ account selection.
 
 #### Description
 
-The application fails to properly validate special floating-point
-values supplied to the `transferAmount` parameter.
+The application fails to properly validate special floating-point values supplied to the `transferAmount` parameter.
 
-When `NaN` (Not a Number) is submitted as the transfer amount,
-the application accepts the input and returns a successful
-transfer message instead of rejecting the invalid monetary value.
+When `NaN` (Not a Number) is submitted as the transfer amount, the application accepts the input and returns a successful transfer message instead of rejecting the invalid monetary value.
 
-NaN exhibits unusual comparison and arithmetic behavior,
-which may allow it to bypass conventional numeric range
+NaN exhibits unusual comparison and arithmetic behavior, which may allow it to bypass conventional numeric range
 validation and compromise financial data integrity.
 
 **Request:**
@@ -939,8 +897,7 @@ NaN was successfully transferred from Account 800003 into Account 800002 at 12/7
 
 #### Impact
 
-If the invalid monetary value is persisted or used in
-subsequent financial calculations, it may result in:
+If the invalid monetary value is persisted or used in subsequent financial calculations, it may result in:
 
 - Bypass of monetary amount validation.
 - Corruption of source and destination account balances.
