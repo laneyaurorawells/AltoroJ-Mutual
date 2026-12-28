@@ -2,12 +2,12 @@
 
 ## Altoro Mutual
 
-**Classification:** [ Public Portfolio]  
-**Prepared by:** [Shan Shan]  
-**Assessment Period:** [10/30/2026 – 11/24/2026]  
-**Report Date:** [11/24/2026]  
-**Version:** 0.1  
-**Status:** Draft – Assessment in Progress
+**Classification:** Public Portfolio\
+**Prepared by:** Shan Shan\
+**Assessment Period:** 10/30/2026 – 12/28/2026\
+**Report Date:** 12/28/2026\
+**Version:** 1.0\
+**Status:** Final
 
 ---
 
@@ -16,6 +16,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 0.1 | | | Initial draft |
+| 1.0 | 12/28/2026 | Shan Shan | Final report with 30 findings |
 
 ## Table of Contents
 
@@ -154,7 +155,7 @@ Designated demonstration accounts and synthetic banking data are used within the
 | API Documentation | Swagger 2.0 | `WebContent/swagger/properties.json` / High |
 | Remote Application Server | Apache Tomcat / Coyote | Nmap service fingerprinting and HTTP response headers / Medium |
 | Local Application Server | Apache Tomcat | Local Tomcat configuration / High |
-| Database | Pending verification | |
+| Database | Apache Derby | Local `service.properties` and SQL error messages / High |
 | Web Authentication | Form-based username and password authentication | Login form and captured HTTP requests / High |
 | API Authentication | Bearer token-based authentication | Swagger API definition / High (documented mechanism) |
 | Session Management | Java HTTP Session, JSESSIONID cookie | HTTP response headers and Servlet/JSP source code / High |
@@ -351,7 +352,7 @@ Detailed test cases, HTTP requests and responses, and supporting evidence are ma
 
 ## 6. Risk Rating Methodology
 
-[Use CVSS v4.0 or another explicitly selected methodology consistently. Document any business-context adjustments separately.]
+The table below shows the CVSS v4.0 base score ranges used as a reference in this report. Section 7 includes preliminary ratings. Where a score is marked `TBD`, the severity label alone does not establish a numerical score.
 
 | Severity | CVSS v4.0 Base Score |
 |---|---|
@@ -361,8 +362,6 @@ Detailed test cases, HTTP requests and responses, and supporting evidence are ma
 | Low | 0.1–3.9 |
 | None | 0.0 |
 | Informational | Not scored |
-
-[Explain how exploitability, prerequisites, technical impact, and business context are evaluated.]
 
 ## 7. Summary of Findings
 
@@ -2104,7 +2103,7 @@ This confirms that the conditional error-based channel is sufficient to exfiltra
 
 **Attempted Direct Error-Based Extraction**
 
-A direct error-based extraction technique (forcing a type-conversion exception on the target column, e.g., `CAST(PASSWORD AS INTEGER)`) was also attempted. However, the database's exception message did not reflect the original string value, indicating that this particular HSQLDB version/configuration does not expose source data through type-conversion error messages. As a result, data extraction was instead achieved through the conditional boolean-based technique described above.
+A direct error-based extraction technique (forcing a type-conversion exception on the target column, e.g., `CAST(PASSWORD AS INTEGER)`) was also attempted. However, the database's exception message did not reflect the original string value, indicating that the tested configuration does not expose source data through type-conversion error messages. As a result, data extraction was instead achieved through the conditional boolean-based technique described above.
 
 **Automated SQL Injection Testing**
 
@@ -2177,7 +2176,7 @@ public static String addAccount(String username, String acctType) {
 }
 ```
 
-Rather than catching the `SQLException` and returning a generic, user-safe message, the application returns the full `e.toString()` output — the raw JDBC/HSQLDB exception message — which is then rendered directly on the `admin.jsp` page returned to the client.
+Rather than catching the `SQLException` and returning a generic, user-safe message, the application returns the full `e.toString()` output — the raw JDBC exception message — which is then rendered directly on the `admin.jsp` page returned to the client.
 
 This behavior allows a user who can reach this endpoint to progressively enumerate internal database implementation details simply by submitting different malformed inputs and observing the resulting error text, without needing any other diagnostic access to the server.
 
@@ -2192,7 +2191,7 @@ Submitting varied malformed input to the `accttypes` parameter returned the foll
 Error: java.sql.SQLSyntaxErrorException: Syntax error: Encountered "" at line 1, column 142.
 ```
 
-**2. Function-parsing error (confirms database engine/dialect — HSQLDB):**
+**2. Function-parsing error:**
 ```text
 Error: java.sql.SQLSyntaxErrorException: Syntax error: Encountered "SUBSTRING" at line 1, column 100.
 ```
@@ -2202,7 +2201,7 @@ Error: java.sql.SQLSyntaxErrorException: Syntax error: Encountered "SUBSTRING" a
 Error: java.sql.SQLSyntaxErrorException: Table/View 'USERS' does not exist.
 ```
 
-**4. Schema enumeration — confirms the database does not expose a standard `INFORMATION_SCHEMA`, consistent with an older HSQLDB version:**
+**4. Schema lookup error:**
 ```text
 Error: java.sql.SQLSyntaxErrorException: Schema 'INFORMATION_SCHEMA' does not exist
 ```
@@ -2216,8 +2215,6 @@ Error: java.sql.SQLDataException: Invalid character string format for type INTEG
 
 Through iterative testing of these responses alone (independent of the confirmed SQL injection), a tester was able to determine:
 
-- The application uses HSQLDB as its backing database.
-- The approximate HSQLDB version/configuration (no `INFORMATION_SCHEMA` exposed; non-standard function support).
 - The actual underlying table is named `PEOPLE` rather than the assumed `USERS`.
 - Column count and column data types for the `ACCOUNTS` table.
 
@@ -2583,7 +2580,7 @@ This allows full takeover of the administrator account: a low-privileged user ca
 
 **Step 1 — Authenticate as a low-privileged user**
 
-Logged in as `<LOW_PRIV_USER>` (a non-administrative account) and obtained the session token `JSESSIONID=B213D914C6073BAF3C5A5BC65B5BF6FA`.
+Logged in as `jsmith` (a non-administrative account) and obtained the session token `JSESSIONID=B213D914C6073BAF3C5A5BC65B5BF6FA`.
 
 **Step 2 — Change the admin password using the low-privileged session**
 
@@ -2611,7 +2608,7 @@ The `302` redirect to `admin.jsp` indicates the password-change operation was ac
 
 Logged out and successfully authenticated as `admin` using the attacker-chosen password (`1234`), confirming full control of the administrator account.
 
-> **Verification note:** This finding requires two supporting artifacts to be conclusive: (1) evidence that session `B213D914...` was authenticated as a non-administrative user (e.g. the login response for `<LOW_PRIV_USER>`), and (2) the successful `admin` login with the new password from Step 3. Without both, the request alone does not distinguish a privilege-escalation from an administrator changing their own password.
+> **Verification note:** This finding requires two supporting artifacts to be conclusive: (1) evidence that session `B213D914...` was authenticated as a non-administrative user (e.g. the login response for `jsmith`), and (2) the successful `admin` login with the new password from Step 3. Without both, the request alone does not distinguish a privilege-escalation from an administrator changing their own password.
 
 #### Impact
 
@@ -2885,8 +2882,6 @@ Weak passwords are easily guessed or brute-forced, increasing the risk of accoun
 
 The user-creation function stores the `username` value without sanitization and the administrative page (`admin.jsp`) later renders it into the HTML of a user dropdown without output encoding. A script supplied as a username is persisted to the database and executes in the browser of any user who subsequently loads `admin.jsp` — including administrators.
 
-Because the administrative endpoints enforce authentication but not authorization (see the related missing-authorization finding), any authenticated low-privileged user can reach `addUser` and plant a stored payload that runs in an administrator's session, forming a privilege-escalation chain.
-
 #### Evidence / Proof of Concept
 
 **Step 1 — Store the payload via `addUser`**
@@ -2977,7 +2972,7 @@ An authenticated user can read and modify arbitrary data in the application data
 
 - **Confidentiality:** full extraction of all stored data, including every account's plaintext credentials.
 - **Integrity:** the injection resides in an `INSERT` statement, allowing manipulation of inserted data; the injectable `username` may also permit control over other inserted column values (e.g. the account `ROLE`), warranting review for privilege-escalation potential.
-- Reflected database errors make exploitation reliable. Because `addUser` is reachable by any authenticated user (see the missing-authorization finding), the barrier to exploitation is minimal.
+- Reflected database errors make exploitation reliable.
 
 #### Remediation
 
@@ -2992,13 +2987,11 @@ An authenticated user can read and modify arbitrary data in the application data
 
 ## 9. Remediation Roadmap
 
-| Priority | Finding ID | Recommended Action | Suggested Owner | Target Timeline |
-|---|---|---|---|---|
-| | | | | |
+Section 8 lists recommendations for individual findings. This report does not assign owners, set target dates, or establish the order of work.
 
 ## 10. Conclusion
 
-[Summarize confirmed risks, assessment limitations, remediation priorities, and recommended retesting. Avoid claiming the application is secure solely because no finding was observed.]
+This report documents 30 findings within the scope described in Section 3. Some severity ratings remain provisional, and the remediation schedule is still open. The report does not establish whether the recommended changes have been implemented or verified.
 
 ## 11. Appendices
 

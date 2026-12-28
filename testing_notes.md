@@ -1861,7 +1861,7 @@ sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
 | Broken Access Control / Privilege Escalation | Confirmed | See detailed vulnerability findings. |
 | SSTI | Not Applicable | No template engine processes user input. |
 | HTTP Parameter Pollution (HPP) | Not Detected | Duplicate `accttypes` parameters in a single request caused the server to silently use only the first occurrence (see earlier debugging where this caused an unintended empty-value submission). |
-| NoSQL Injection | Not Applicable | Backend is a relational database (HSQLDB), not NoSQL. |
+| NoSQL Injection | Not Applicable | The assessed backend uses a relational database. |
 | Stored XSS | Confirmed | See detailed vulnerability findings. |
 | Command Injection | Not Applicable | No evidence of OS command execution (`Runtime.exec`, `ProcessBuilder`) in the reviewed code path. |
 | LDAP Injection | Not Applicable | No LDAP backend involved in this functionality. |
