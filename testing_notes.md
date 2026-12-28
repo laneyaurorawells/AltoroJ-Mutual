@@ -826,6 +826,7 @@ Manually verify any candidate parameters using Burp Repeater.
 | /altoromutual/bank/ccApply | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. Parameter `Submit` is defined in the form but is not read by the Servlet. |
 | /altoromutual/doSubscribe | Servlet Source Code Review | No additional hidden parameters identified. The Servlet only reads the txtEmail parameter. |
 | /altoromutual/admin/addAccount | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. |
+| /altoromutual/admin/changePassword | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. |
 
 Do parameter fuzzing using command ffuf, no additional parameter identified
 ```
@@ -910,6 +911,16 @@ Test each parameter under four conditions: present with a valid value (baseline)
 |---|---|---|---|---|
 | username | 302 admin.jsp | 302 admin.jsp with application-level error   |  302 admin.jsp with application-level error | First Value Wins |
 | accttypes | 302 admin.jsp  | 302 admin.jsp with application-level error  |  302 admin.jsp with application-level error | First Value Wins |
+
+**Endpoint:** POST /altoromutual/admin/changePassword
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| username  | 302 admin.jsp  | 302 admin.jsp with application-level error   | 302 admin.jsp with application-level error  | First Value Wins |
+| password1 | 302 admin.jsp   | 302 admin.jsp with application-level error | 302 admin.jsp with application-level error | First Value Wins |
+| password2 | 302 admin.jsp  | 302 admin.jsp with application-level error  | 302 admin.jsp with application-level error  | First Value Wins |
+| change    | 302 admin.jsp   |  302 admin.jsp with application-level error  | 302 admin.jsp with application-level error  | First Value Wins |
+
 
 <li>Parameter Value & Type Fuzzing</li>
 
@@ -1177,16 +1188,24 @@ No additional security vulnerabilities were confirmed during parameter value and
 
 | Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
 |---|---|---|---|---|
-| username | Invalid Format | | | |
-| username | Unexpected Value | | | |
-| username | Special Characters | special-chars.txt | | |
-| username | Encoding & Unicode | encoding.txt | | |
-| username | Length Boundary | length-boundary.txt  | | |
-| accttypes | Invalid Format | | | |
-| accttypes | Unexpected Value | | | |
-| accttypes | Special Characters | special-chars.txt | | |
-| accttypes | Encoding & Unicode | encoding.txt | | |
-| accttypes | Length Boundary | length-boundary.txt  | | |
+| username | Special Characters | special-chars.txt | 302 | admin.jsp |
+| username | Encoding & Unicode | encoding.txt | 302 | admin.jsp |
+| username | Length Boundary | length-boundary.txt  | 302 | admin.jsp with application-level error|
+| accttypes | Special Characters | special-chars.txt | 302 | admin.jsp |
+| accttypes | Encoding & Unicode | encoding.txt | 302 | admin.jsp |
+| accttypes | Length Boundary | length-boundary.txt  | 302 | admin.jsp with application-level error |
+
+
+**Endpoint:** POST /altoromutual/admin/changePassword
+
+| Parameter | Fuzzing Category | Test Input / Wordlist | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| username | Special Characters | special-chars.txt |  |  |
+| username | Encoding & Unicode | encoding.txt |  |  |
+| username | Length Boundary | length-boundary.txt  |  |  |
+| accttypes | Special Characters | special-chars.txt |  |  |
+| accttypes | Encoding & Unicode | encoding.txt |  |  |
+| accttypes | Length Boundary | length-boundary.txt  |  |  |
 
 
 **Testing Notes:**
@@ -1297,6 +1316,20 @@ Manually verify anomalous behavior and document the results.
 | /altoromutual/admin/addAccount | CONNECT | 501 | HTTP requests using the CONNECT method are not supported |
 | /altoromutual/admin/addAccount | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
 
+| Endpoint | HTTP Method | Status Code | Observation |
+|---|---|---|---|
+| /altoromutual/admin/changePassword | POST (Baseline) | 302 | admin.jsp |
+| /altoromutual/admin/changePassword | GET | 405 | |
+| /altoromutual/admin/changePassword | PUT | 405 | |
+| /altoromutual/admin/changePassword | PATCH | 501 | Method [PATCH] is not implemented by this Servlet for this URI |
+| /altoromutual/admin/changePassword | DELETE | 405 | |
+| /altoromutual/admin/changePassword | HEAD | 405 | |
+| /altoromutual/admin/changePassword | OPTIONS | 200 | Returns Allow header: POST, OPTIONS |
+| /altoromutual/admin/changePassword | TRACE | 405 | |
+| /altoromutual/admin/changePassword | CONNECT | 501 | HTTP Status 501 – Not Implemented |
+| /altoromutual/admin/changePassword | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
+
+
 
 #### <li> Data Format Enumeration / Fuzzing</li>
 
@@ -1400,6 +1433,20 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/admin/addAccount | Data Format Fuzzing | XML (application/xml) | 302 | admin.jsp with application-level error |
 | /altoromutual/admin/addAccount | Data Format Fuzzing | Plain Text | 302 | admin.jsp with application-level error |
 | /altoromutual/admin/addAccount | Data Format Fuzzing | Binary Data | 302 | admin.jsp with application-level error |
+
+
+**Endpoint:** POST /altoromutual/admin/changePassword
+
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/admin/changePassword | Data Format Fuzzing | URL-Encoded Form (Baseline) | 302 | admin.jsp |
+| /altoromutual/admin/changePassword | Data Format Fuzzing | JSON | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/changePassword | Data Format Fuzzing | Multipart Form | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/changePassword | Data Format Fuzzing | XML (application/xml) | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/changePassword | Data Format Fuzzing | XML (text/xml) | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/changePassword | Data Format Fuzzing | Plain Text | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/changePassword | Data Format Fuzzing | Binary Data | 302 | admin.jsp with application-level error |
+
 
 </ol >
 
@@ -1600,6 +1647,19 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/admin/addAccount | Invalid AltoroAccounts Cookie | 302 admin.jsp |
 | /altoromutual/admin/addAccount | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
 
+
+**Endpoint:** POST /altoromutual/admin/changePassword
+
+| Endpoint | Test Case | Application Behavior |
+|---|---|---|
+| /altoromutual/admin/changePassword | Remove AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/changePassword | Remove JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/admin/changePassword | Empty AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/changePassword | Empty JSESSIONID Cookie| 302 redirect to login.jsp |
+| /altoromutual/admin/changePassword | Invalid AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/changePassword | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
+
+
 ##### Authorization Enforcement
 
 | Username| Role | Bank Accounts | Available Balances |
@@ -1678,6 +1738,18 @@ access restrictions.
 | Vertical Privilege Escalation (targeting admin) | User sspeed → Account admin | Denied | Fail |
 | Unauthenticated Access | No session → Account admin | Denied | Pass |
 
+
+<li>POST /altoromutual/admin/changePassword</li>
+<b>Privilege Escalation Testing</b>
+
+| Test Case | Testing Action | Expected Result | Actual Result |
+|---|---|---|---|
+| Authorized Access | User Admin → Account admin | Granted | Pass |
+| Vertical Privilege Escalation | User sspeed → Account sspeed | Denied | Failed |
+| Vertical + Horizontal Privilege Escalation | User sspeed → Account jsmith | Denied | Failed |
+| Vertical + Horizontal Privilege Escalation | User jsmith → Account sspeed | Denied | Failed |
+| Vertical Privilege Escalation (targeting admin) | User sspeed → Account admin | Denied |  Failed |
+| Unauthenticated Access | No session → Account admin | Denied | Pass |
 
 
 <b>Client-Side Authorization Tampering</b>
@@ -1796,6 +1868,21 @@ sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
 | XPath Injection | Not Applicable | No XML/XPath processing involved. |
 | Mass Assignment | Not Applicable | Only two well-defined parameters accepted; no object-binding framework in use. |
 | Open Redirect | Not Applicable | No redirect/URL parameter present in this endpoint. |
+
+**Endpoint:** POST /altoromutual/admin/changePassword
+
+| Test Case | Testing Result | Notes / Evidence |
+|---|---|---|
+| SQL Injection | Confirmed | See detailed vulnerability findings. |
+| CSRF | Confirmed | See detailed vulnerability findings. |
+
+
+**Endpoint:** POST /altoromutual/admin/addUser
+
+| Test Case | Testing Result | Notes / Evidence |
+|---|---|---|
+| SQL Injection | Confirmed | See detailed vulnerability findings. |
+| Stored XSS | Confirmed | See detailed vulnerability findings. |
 
 
 **Conclusion:**
