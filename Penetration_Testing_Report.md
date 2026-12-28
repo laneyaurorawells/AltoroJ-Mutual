@@ -381,43 +381,58 @@ evidence are maintained in the assessment testing notes.
 
 ### 7.1 Findings by Severity
 
-<!-- Count confirmed findings only. Leave blank until calculated. -->
+All 30 findings in Section 8 are confirmed. The totals include preliminary and provisional ratings. F-006 is awaiting a severity rating. The Critical count includes F-022 under the condition stated in its detailed finding.
 
-| Critical | High | Medium | Low | Informational | Total |
-|---|---|---|---|---|---|
-| | | | | | |
+| Critical | High | Medium | Low | Informational | TBD | Total |
+|---|---|---|---|---|---|---|
+| 7 | 10 | 8 | 4 | 0 | 1 | 30 |
 
 ### 7.2 Confirmed Findings
 
+Each ID links to its detailed finding in Section 8. TBD indicates a pending asset assignment, severity rating or CVSS score.
+
 | Finding ID | Vulnerability | Affected Asset | Severity | CVSS | Status |
 |---|---|---|---|---|---|
-| F-001 | Cross-Site Request Forgery (CSRF) in Fund Transfer Function | A-02 | High | TBD | Confirmed |
-| F-002 | Information Disclosure via Improper Error Handling | A-02 | Low | TBD | Confirmed |
-| F-003 | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | TBD | Confirmed |
-| F-004 | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | TBD | Confirmed |
-| F-005 | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | TBD | Confirmed |
-| F-006 | Missing Rate Limiting on Login Endpoint | A-02 | Medium | TBD | Confirmed |
-| F-007 | Missing Account Lockout Mechanism | A-02 | Medium | TBD | Confirmed |
-
-
-### Appendix A: Draft Finding Tracker (Internal Only)
-
-| Candidate ID | Potential Finding | Environment | Validation Status | Next Validation Step | Evidence |
-|---|---|---|---|---|---|
-| CAND-001 | Sensitive State-Changing Operation Accessible via GET Method | Local | Transfer success response confirmed | Verify actual account balance changes and transaction records | HTTP request and response |
-| CAND-002 | IDOR via Client-Controlled Account Cookie | Local | Unauthorized transfer success response confirmed | Verify actual unauthorized fund transfer and account balance changes | Modified AltoroAccounts cookie and HTTP response |
-| CAND-003 | Race Condition in Fund Transfer Leading to Double-Spending | Local | Concurrent successful transfer responses confirmed | Verify account balances, transaction records, and actual double-spending | Burp Repeater parallel requests |
-| CAND-004 | Potential Session Fixation Due to Missing Session ID Rotation | Local | Missing session ID rotation confirmed | Validate session fixation exploitability | Session ID comparison |
-| CAND-005 | Improper Monetary Input Validation Allows NaN Transfer Amounts | Local | NaN acceptance confirmed | Verify transaction persistence and financial data corruption | HTTP request and response |
-
+| [F-001](#detail-cand-001) | Sensitive State-Changing Operation Accessible via GET Method | A-02 | Medium (Provisional) | TBD | Confirmed |
+| [F-002](#detail-f-001) | Cross-Site Request Forgery (CSRF) in Fund Transfer Function | A-02 | High | TBD | Confirmed |
+| [F-003](#detail-cand-002) | IDOR via Client-Controlled Account Cookie | A-02 | Critical (Provisional) | TBD | Confirmed |
+| [F-004](#detail-f-002) | Information Disclosure via Improper Error Handling | A-02 | Low | TBD | Confirmed |
+| [F-005](#detail-cand-003) | Race Condition in Fund Transfer Leading to Double-Spending | A-02 | Critical | TBD | Confirmed |
+| [F-006](#detail-cand-004) | Potential Session Fixation Due to Missing Session ID Rotation | A-02 | TBD | TBD | Confirmed |
+| [F-007](#detail-f-003) | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | TBD | Confirmed |
+| [F-008](#detail-f-004) | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | TBD | Confirmed |
+| [F-009](#detail-cand-005) | Improper Monetary Input Validation Allows NaN Transfer Amounts | A-02 | Medium (Preliminary) | TBD | Confirmed |
+| [F-010](#detail-f-005) | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | TBD | Confirmed |
+| [F-011](#detail-f-006) | Missing Rate Limiting on Login Endpoint | A-02 | Medium | TBD | Confirmed |
+| [F-012](#detail-f-007) | Missing Account Lockout Mechanism | A-02 | Medium | TBD | Confirmed |
+| [F-013](#detail-doc-001) | Reflected Cross-Site Scripting (XSS) in Feedback Submission Function | TBD | Medium (Preliminary) | TBD | Confirmed |
+| [F-014](#detail-doc-002) | Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function | TBD | High (Preliminary) | TBD | Confirmed |
+| [F-015](#detail-doc-003) | SQL Injection in Feedback Submission Function | TBD | High (Preliminary) | TBD | Confirmed |
+| [F-016](#detail-doc-004) | SQL Injection in Credit Card Application Password Verification | TBD | High (Provisional) | TBD | Confirmed |
+| [F-017](#detail-doc-005) | Direct Access to Credit Card Application Success Page Without Password Revalidation | TBD | Low (Provisional) | TBD | Confirmed |
+| [F-018](#detail-doc-006) | Conditional Error-Based SQL Injection in Administrative Account Creation | TBD | High (Confirmed) | TBD | Confirmed |
+| [F-019](#detail-doc-007) | Information Disclosure via Verbose Database Error Messages | TBD | Medium | TBD | Confirmed |
+| [F-020](#detail-doc-008) | Cross-Site Request Forgery (CSRF) in Administrative Account Creation | TBD | High | TBD | Confirmed |
+| [F-021](#detail-doc-009) | Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint | TBD | Critical | TBD | Confirmed |
+| [F-022](#detail-doc-010) | Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation | TBD | Critical (conditional) | TBD | Confirmed |
+| [F-023](#detail-doc-011) | Authenticated Session Remains Valid After Account Password Change | TBD | Medium | TBD | Confirmed |
+| [F-024](#detail-doc-012) | Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password | TBD | High | TBD | Confirmed |
+| [F-025](#detail-doc-013) | SQL Injection in Password-Change Function (Error-Based Blind) | TBD | Critical | TBD | Confirmed |
+| [F-026](#detail-doc-014) | Cross-Site Request Forgery on Password-Change Function | TBD | High | TBD | Confirmed |
+| [F-027](#detail-doc-015) | Password Change Does Not Require the Current Password | TBD | Medium | TBD | Confirmed |
+| [F-028](#detail-doc-016) | Weak Password Policy | TBD | Low | TBD | Confirmed |
+| [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | TBD | High | TBD | Confirmed |
+| [F-030](#detail-doc-018) | SQL Injection in User Creation (addUser, Error-Based Blind) | TBD | Critical | TBD | Confirmed |
 
 ## 8. Detailed Vulnerability Findings
 
-<!-- Duplicate the following section for each confirmed vulnerability. Keep unconfirmed candidates in the draft tracker in Appendix A. -->
+Each heading uses the identifier from Section 7. Candidate and DOC entries are excluded from the confirmed totals.
 
 <ol type="1">
 
-### <li>Finding: Sensitive State-Changing Operation Accessible via GET Method</li>
+<a id="detail-cand-001"></a>
+
+### <li>F-001 — Sensitive State-Changing Operation Accessible via GET Method</li>
 
 **Severity:** Medium (Provisional)
 
@@ -467,7 +482,9 @@ history, server logs, and intermediary systems.
 
 ---
 
-### <li>Finding: Cross-Site Request Forgery (CSRF) in Fund Transfer Function</li>
+<a id="detail-f-001"></a>
+
+### <li>F-002 — Cross-Site Request Forgery (CSRF) in Fund Transfer Function</li>
 
 **Severity:** High
 
@@ -533,7 +550,9 @@ An attacker can force an authenticated victim to unknowingly transfer funds betw
 
 ---
 
-### <li>Finding: IDOR via Client-Controlled Account Cookie</li>
+<a id="detail-cand-002"></a>
+
+### <li>F-003 — IDOR via Client-Controlled Account Cookie</li>
 
 **Severity:** Critical (Provisional)
 
@@ -608,7 +627,9 @@ integrity of financial transactions.
 
 ---
 
-### <li>Finding: Information Disclosure via Improper Error Handling</li>
+<a id="detail-f-002"></a>
+
+### <li>F-004 — Information Disclosure via Improper Error Handling</li>
 
 **Severity:** Low
 
@@ -654,7 +675,9 @@ code line numbers, which could facilitate further attacks.
 - Log detailed stack traces server-side only.
 
 
-### <li>Finding: Race Condition in Fund Transfer Leading to Double-Spending</li>
+<a id="detail-cand-003"></a>
+
+### <li>F-005 — Race Condition in Fund Transfer Leading to Double-Spending</li>
 
 **Severity:** Critical
 
@@ -696,7 +719,9 @@ This allows an attacker to withdraw significantly more than an account's actual 
 
 ---
 
-### <li>Finding: Potential Session Fixation Due to Missing Session ID Rotation</li>
+<a id="detail-cand-004"></a>
+
+### <li>F-006 — Potential Session Fixation Due to Missing Session ID Rotation</li>
 
 **Category:** Authentication & Session Management
 
@@ -733,7 +758,9 @@ session fixation and session hijacking risks.
 
 ---
 
-### <li>Finding: Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access</li>
+<a id="detail-f-003"></a>
+
+### <li>F-007 — Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access</li>
 
 **Severity:** High
 
@@ -827,7 +854,9 @@ The vulnerability requires only a valid authenticated session and knowledge of a
 
 ---
 
-### <li>Finding: Exposure of Unmasked Credit Card Numbers</li>
+<a id="detail-f-004"></a>
+
+### <li>F-008 — Exposure of Unmasked Credit Card Numbers</li>
 
 **Severity:** Low (Preliminary)
 
@@ -857,7 +886,9 @@ account selection.
 
 ---
 
-### <li>Finding: Improper Monetary Input Validation Allows NaN Transfer Amounts</li>
+<a id="detail-cand-005"></a>
+
+### <li>F-009 — Improper Monetary Input Validation Allows NaN Transfer Amounts</li>
 
 **Severity:** Medium (Preliminary)
 
@@ -934,7 +965,9 @@ Actual transaction execution and financial data corruption are pending further v
 
 ---
 
-### <li>Finding: SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access</li>
+<a id="detail-f-005"></a>
+
+### <li>F-010 — SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access</li>
 
 **Severity:** Critical
 
@@ -1041,7 +1074,9 @@ The demonstrated authentication bypass does not require knowledge of the correct
 
 ---
 
-### <li>Finding: Missing Rate Limiting on Login Endpoint</li>
+<a id="detail-f-006"></a>
+
+### <li>F-011 — Missing Rate Limiting on Login Endpoint</li>
 
 **Severity:** Medium
 
@@ -1126,7 +1161,9 @@ An attacker may exploit the absence of effective rate limiting to automate large
 ---
 
 
-### <li>Finding: Missing Account Lockout Mechanism</li>
+<a id="detail-f-007"></a>
+
+### <li>F-012 — Missing Account Lockout Mechanism</li>
 
 **Severity:** Medium
 
@@ -1224,7 +1261,9 @@ The likelihood of successful account compromise depends on password strength and
 ---
 
 
-### <li>Finding: Reflected Cross-Site Scripting (XSS) in Feedback Submission Function</li>
+<a id="detail-doc-001"></a>
+
+### <li>F-013 — Reflected Cross-Site Scripting (XSS) in Feedback Submission Function</li>
 
 **Severity:** Medium (Preliminary)
 
@@ -1361,7 +1400,9 @@ JavaScript execution has been confirmed. However, victim-side exploitation, sens
 --- 
 
 
-### <li>Finding: Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function</li>
+<a id="detail-doc-002"></a>
+
+### <li>F-014 — Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function</li>
 
 **Severity:** High (Preliminary)
 
@@ -1619,7 +1660,9 @@ data disclosure, and unauthorized administrative operations have not been indepe
 
 ---
 
-### <li>Finding: SQL Injection in Feedback Submission Function</li>
+<a id="detail-doc-003"></a>
+
+### <li>F-015 — SQL Injection in Feedback Submission Function</li>
 
 **Severity:** High (Preliminary)
 
@@ -1839,7 +1882,9 @@ Unauthorized data extraction, arbitrary database modification, and broader datab
 
 ---
 
-### <li>Finding: SQL Injection in Credit Card Application Password Verification</li>
+<a id="detail-doc-004"></a>
+
+### <li>F-016 — SQL Injection in Credit Card Application Password Verification</li>
 
 **Severity:** High (Provisional)
 
@@ -1933,7 +1978,9 @@ Actual credit card issuance and broader database compromise have not been demons
 ---
 
 
-### <li> Finding: Direct Access to Credit Card Application Success Page Without Password Revalidation </li>
+<a id="detail-doc-005"></a>
+
+### <li>F-017 — Direct Access to Credit Card Application Success Page Without Password Revalidation</li>
 
 **Severity:** Low (Provisional)
 
@@ -2016,7 +2063,9 @@ Actual credit card application creation or issuance was not demonstrated. The ap
 
 ---
 
-### <li>Finding: Conditional Error-Based SQL Injection in Administrative Account Creation</li>
+<a id="detail-doc-006"></a>
+
+### <li>F-018 — Conditional Error-Based SQL Injection in Administrative Account Creation</li>
 
 **Severity:** High (Confirmed)
 
@@ -2138,7 +2187,9 @@ The actual extent of further exploitation depends on database configuration, dat
 
 ---
 
-### <li>Finding: Information Disclosure via Verbose Database Error Messages</li>
+<a id="detail-doc-007"></a>
+
+### <li>F-019 — Information Disclosure via Verbose Database Error Messages</li>
 
 **Severity:** Medium
 
@@ -2235,7 +2286,9 @@ This finding does not by itself grant data access or allow data modification —
 
 ---
 
-### <li>Finding: Cross-Site Request Forgery (CSRF) in Administrative Account Creation</li>
+<a id="detail-doc-008"></a>
+
+### <li>F-020 — Cross-Site Request Forgery (CSRF) in Administrative Account Creation</li>
 
 **Severity:** High
 
@@ -2303,7 +2356,9 @@ Because this endpoint is reachable by an authenticated administrative session, t
 
 ---
 
-### <li>Finding: Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint</li>
+<a id="detail-doc-009"></a>
+
+### <li>F-021 — Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint</li>
 
 **Severity:** Critical
 
@@ -2402,7 +2457,9 @@ This is a critical access control failure with severe downstream consequences:
 
 ---
 
-### <li>Finding: Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation</li>
+<a id="detail-doc-010"></a>
+
+### <li>F-022 — Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation</li>
 
 **Severity:** Critical (when chained with the confirmed Broken Access Control finding on the same endpoint)
 
@@ -2469,7 +2526,9 @@ This finding is severe in isolation, and **critical when chained with the previo
 ---
 
 
-### <li> Finding: Authenticated Session Remains Valid After Account Password Change </li>
+<a id="detail-doc-011"></a>
+
+### <li>F-023 — Authenticated Session Remains Valid After Account Password Change</li>
 
 **Severity:** Medium
 
@@ -2543,7 +2602,9 @@ Potential consequences include:
 
 ---
 
-### <li> Finding: Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password </li>
+<a id="detail-doc-012"></a>
+
+### <li>F-024 — Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password</li>
 
 **Severity:** High
 
@@ -2615,7 +2676,9 @@ Potential consequences include:
 
 ---
 
-### <li> Finding: SQL Injection in Password-Change Function (Error-Based Blind) </li>
+<a id="detail-doc-013"></a>
+
+### <li>F-025 — SQL Injection in Password-Change Function (Error-Based Blind)</li>
 
 **Severity:** Critical
 
@@ -2704,7 +2767,9 @@ An authenticated user can read and modify arbitrary data in the application data
 
 ---
 
-### <li> Finding: Cross-Site Request Forgery on Password-Change Function </li>
+<a id="detail-doc-014"></a>
+
+### <li>F-026 — Cross-Site Request Forgery on Password-Change Function</li>
 
 **Severity:** High
 
@@ -2773,7 +2838,9 @@ An attacker can take over an arbitrary account, including the administrator, by 
 
 ---
 
-### <li> Finding: Password Change Does Not Require the Current Password </li>
+<a id="detail-doc-015"></a>
+
+### <li>F-027 — Password Change Does Not Require the Current Password</li>
 
 **Severity:** Medium
 
@@ -2809,7 +2876,9 @@ Any actor able to issue the request — via CSRF, a hijacked session, or the bro
 
 ---
 
-### <li> Finding: Weak Password Policy </li>
+<a id="detail-doc-016"></a>
+
+### <li>F-028 — Weak Password Policy</li>
 
 **Severity:** Low
 
@@ -2843,7 +2912,9 @@ Weak passwords are easily guessed or brute-forced, increasing the risk of accoun
 
 ---
 
-### <li> Finding: Stored Cross-Site Scripting in User Management (addUser) </li>
+<a id="detail-doc-017"></a>
+
+### <li>F-029 — Stored Cross-Site Scripting in User Management (addUser)</li>
 
 **Severity:** High
 
@@ -2900,7 +2971,9 @@ Arbitrary JavaScript executes in the context of any user viewing the admin user 
 
 ---
 
-### <li> Finding: SQL Injection in User Creation (addUser, Error-Based Blind) </li>
+<a id="detail-doc-018"></a>
+
+### <li>F-030 — SQL Injection in User Creation (addUser, Error-Based Blind)</li>
 
 **Severity:** Critical
 
@@ -2976,9 +3049,6 @@ An authenticated user can read and modify arbitrary data in the application data
 
 <!-- Remove this internal section from the final client-facing or public portfolio report, or explicitly disclose unresolved items as limitations where relevant. -->
 
-| Candidate ID | Potential Finding | Environment | Validation Status | Next Validation Step | Evidence |
-|---|---|---|---|---|---|
-| CAND-001 | | | Pending Validation | | |
 
 ### Appendix B: Endpoint Inventory
 
