@@ -322,33 +322,65 @@ Detailed test cases, HTTP requests and responses, and supporting evidence are ma
 | POST /doLogin | Parameter Presence, Value and Type Fuzzing | Local | Tested - No Finding Observed | Phase 3 |
 | POST /doLogin | HTTP Method Fuzzing | Local | Tested - No Finding Observed | Phase 3 |
 | POST /doLogin | Data Format Fuzzing | Local | Partially Tested | Phase 3 |
-| POST /doLogin | SQL Injection | Local | Finding Confirmed | TBD |
-| POST /doLogin | Authentication Bypass | Local | Finding Confirmed | TBD |
+| POST /doLogin | SQL Injection | Local | Finding Confirmed | F-010 |
+| POST /doLogin | Authentication Bypass | Local | Finding Confirmed | F-010 |
 | POST /doLogin | Username Enumeration | Local | Tested - No Finding Observed | Phase 5 |
 | POST /doLogin | XSS | Local | Tested - No Finding Observed | Phase 5 |
-| POST /doLogin | Rate Limiting | Local | Finding Confirmed | TBD |
-| POST /doLogin | Account Lockout | Local | Finding Confirmed | TBD |
+| POST /doLogin | Rate Limiting | Local | Finding Confirmed | F-011 |
+| POST /doLogin | Account Lockout | Local | Finding Confirmed | F-012 |
 | POST /bank/doTransfer | Hidden Parameter Discovery | Local | Tested - No Finding Observed | Phase 3 |
-| POST /bank/doTransfer | Parameter Presence, Value and Type Fuzzing | Local | Finding Confirmed | TBD |
-| POST /bank/doTransfer | HTTP Method Fuzzing | Local | Partially Tested | Phase 3 |
-| POST /bank/doTransfer | Data Format Fuzzing | Local | Partially Tested - Finding Confirmed | TBD |
+| POST /bank/doTransfer | Parameter Presence, Value and Type Fuzzing | Local | Finding Confirmed | F-004, F-009 |
+| GET /bank/doTransfer | HTTP Method Fuzzing / Unsafe State-Changing Operation | Local | Finding Confirmed - State Change Pending Validation | F-001 |
+| POST /bank/doTransfer | Data Format Fuzzing | Local | Partially Tested | Phase 3 |
 | POST /bank/doTransfer | Authentication Enforcement | Local | Tested - No Finding Observed | Phase 4 |
-| POST /bank/doTransfer | Authorization Enforcement / IDOR | Local | Finding Confirmed | TBD |
-| POST /bank/doTransfer | CSRF | Local | Finding Confirmed | TBD |
+| POST /bank/doTransfer | Authorization Enforcement / IDOR | Local | Finding Confirmed | F-003 |
+| POST /bank/doTransfer | Client-Side Authorization Tampering | Local | Finding Confirmed | F-003 |
+| POST /bank/doTransfer | CSRF | Local | Finding Confirmed | F-002 |
 | POST /bank/doTransfer | SQL Injection | Local | Tested - No Finding Observed | Phase 5 |
-| GET /bank/doTransfer | Race Condition | Local | Finding Confirmed | TBD |
+| POST /bank/doTransfer | Improper Error Handling / Information Disclosure | Local | Finding Confirmed | F-004 |
+| POST /bank/doTransfer | Race Condition / Transaction Atomicity | Local | Finding Confirmed - Financial Impact Pending Validation | F-005 |
+| POST /bank/doTransfer | Business Logic / Monetary Input Validation | Local | Finding Confirmed - Persistence Pending Validation | F-009 |
 | GET /bank/doTransfer | Workflow Bypass | Local | Not Applicable | Phase 6 |
 | GET /bank/showAccount | Hidden Parameter Discovery | Local | Tested - No Finding Observed | Phase 3 |
-| GET /bank/showAccount | Parameter Presence, Value and Type Fuzzing | Local | Finding Confirmed | TBD |
+| GET /bank/showAccount | Parameter Presence, Value and Type Fuzzing | Local | Finding Confirmed | F-007 |
 | GET /bank/showAccount | Authentication Enforcement | Local | Tested - No Finding Observed | Phase 4 |
-| GET /bank/showAccount | Authorization Enforcement / IDOR | Local | Finding Confirmed | TBD |
+| GET /bank/showAccount | Authorization Enforcement / IDOR | Local | Finding Confirmed | F-007 |
 | GET /bank/showAccount | Client-Side Authorization Tampering | Local | Inconclusive | Phase 4 |
 | GET /bank/showAccount | SQL Injection | Local | Tested - No Finding Observed | Phase 5 |
 | GET /bank/showAccount | XSS | Local | Tested - No Finding Observed | Phase 5 |
 | GET /bank/showAccount | CORS Misconfiguration | Local | Tested - No Finding Observed | Phase 5 |
 | GET /bank/showAccount | HTTP Parameter Pollution | Local | Tested - No Finding Observed | Phase 5 |
 | GET /bank/showAccount | Host Header Injection | Local | Tested - No Finding Observed | Phase 5 |
+| GET /bank/showAccount | Sensitive Data Exposure / Credit Card Masking | Local | Finding Confirmed | F-008 |
 | POST /sendFeedback | Hidden Parameter Discovery | Local | Tested - No Finding Observed | Phase 3 |
+| POST /sendFeedback | Reflected XSS | Local | Finding Confirmed | F-013 |
+| POST /sendFeedback | Stored XSS - Injection Point | Local | Finding Confirmed | F-014 |
+| POST /sendFeedback | SQL Injection | Local | Finding Confirmed | F-015 |
+| GET /admin/feedbackReview.jsp | Stored XSS - Execution Point | Local | Finding Confirmed | F-014 |
+| POST /bank/ccApply | SQL Injection | Local | Finding Confirmed | F-016 |
+| POST /bank/ccApply | Password Verification | Local | Finding Confirmed | F-016 |
+| GET /bank/applysuccess.jsp | Direct Page Access / Workflow Bypass | Local | Finding Confirmed | F-017 |
+| GET /bank/applysuccess.jsp | Password Revalidation | Local | Finding Confirmed | F-017 |
+| POST /admin/addAccount | SQL Injection | Local | Finding Confirmed | F-018 |
+| POST /admin/addAccount | Improper Error Handling / Database Information Disclosure | Local | Finding Confirmed | F-019 |
+| POST /admin/addAccount | CSRF | Local | Finding Confirmed | F-020 |
+| POST /admin/addAccount | Authorization Enforcement / BFLA | Local | Finding Confirmed | F-021 |
+| POST /admin/addAccount | Vertical Privilege Escalation | Local | Finding Confirmed | F-021 |
+| POST /admin/addAccount | Stored XSS - Injection Point | Local | Finding Confirmed | F-022 |
+| GET /bank/main.jsp | Stored XSS - Execution Point | Local | Finding Confirmed | F-022 |
+| POST /admin/changePassword | Session Invalidation after Password Change | Local | Finding Confirmed | F-023 |
+| POST /admin/changePassword | Authorization Enforcement / BFLA | Local | Finding Confirmed | F-024 |
+| POST /admin/changePassword | Vertical Privilege Escalation | Local | Finding Confirmed | F-024 |
+| POST /admin/changePassword | SQL Injection | Local | Finding Confirmed | F-025 |
+| POST /admin/changePassword | CSRF | Local | Finding Confirmed | F-026 |
+| POST /admin/changePassword | Current Password Verification / Re-authentication | Local | Finding Confirmed | F-027 |
+| POST /admin/changePassword | Password Policy Enforcement | Local | Finding Confirmed | F-028 |
+| POST /admin/addUser | Stored XSS - Injection Point | Local | Finding Confirmed | F-029 |
+| GET /admin/admin.jsp | Stored XSS - Execution Point | Local | Finding Confirmed | F-029 |
+| POST /admin/addUser | SQL Injection | Local | Finding Confirmed | F-030 |
+| POST /admin/addUser | Authorization Enforcement / BFLA | Local | Finding Confirmed | F-031 |
+| POST /admin/addUser | Vertical Privilege Escalation | Local | Finding Confirmed | F-031 |
+| POST /admin/addUser | CSRF | Local | Finding Confirmed | F-032 |
 
 ## 6. Risk Rating Methodology
 
