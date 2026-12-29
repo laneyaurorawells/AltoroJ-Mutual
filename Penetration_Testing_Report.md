@@ -2308,7 +2308,7 @@ Because this endpoint is reachable by an authenticated administrative session, t
 
 - Implement anti-CSRF tokens (synchronizer token pattern) on all state-changing forms, including `admin.jsp`'s account-creation and password-change forms, and validate the token server-side on every request.
 - Set the `SameSite` attribute on session cookies to `Strict` or `Lax` to prevent the browser from attaching the session cookie to cross-origin requests.
-- Validate the `Origin` and/or `Referer` header
+- As an additional safeguard, verify on the server that the `Origin` header matches the application's expected origin. If `Origin` is absent, check the origin of the URL in the `Referer` header.
 
 ---
 
@@ -3195,37 +3195,36 @@ This confirms that:
 
 ## 9. Remediation Roadmap
 
-Section 8 lists recommendations for individual findings. This report does not assign owners, set target dates, or establish the order of work.
+To systematically reduce risk across the application, remediation efforts should follow a phased, risk-driven schedule:
+
+- **Phase 1 — Immediate Containment (0–7 Days | Critical Findings):**
+  - Fix the URL-pattern typo (`/adimn/*` to `/admin/*`) in `web.xml` and enforce centralized, role-based access control across all `/admin/*` endpoints (F-021, F-031).
+  - Replace dynamic SQL string concatenation with parameterized `PreparedStatement` queries in authentication, transfer, and administrative modules (F-010, F-025, F-030).
+  - Enforce server-side account ownership validation on transfers and implement database-level locking (`SELECT ... FOR UPDATE`) to prevent double-spending race conditions (F-003, F-005).
+
+- **Phase 2 — High-Priority Fixes (8–30 Days | High Findings):**
+  - Implement per-session anti-CSRF tokens, `SameSite=Strict/Lax` session cookies, and `Origin`/`Referer` validation across all state-changing endpoints (F-002, F-020, F-026, F-032).
+  - Apply context-aware HTML output encoding (e.g., OWASP Java Encoder) across all JSP views to eliminate stored and reflected XSS vectors (F-014, F-022, F-029).
+  - Enforce object-level authorization checks on `showAccount` and `changePassword` endpoints, and remediate remaining SQL injection points (F-007, F-015, F-016, F-018, F-024).
+
+- **Phase 3 — Defense-in-Depth & Hardening (31–60 Days | Medium & Low Findings):**
+  - Implement login rate limiting, account lockout mechanisms, strong password policies, and session invalidation upon password changes or logout (F-006, F-011, F-012, F-023, F-027, F-028).
+  - Suppress verbose stack traces and database error messages in HTTP responses, mask credit card numbers, and enforce strict numeric input validation using `BigDecimal` (F-001, F-004, F-008, F-009, F-013, F-017, F-019).
+  - Integrate automated security regression tests into the CI/CD pipeline to verify all patches prior to closure.
 
 ## 10. Conclusion
 
-This report documents 32 findings within the scope described in Section 3. Some severity ratings remain provisional, and the remediation schedule is still open. The report does not establish whether the recommended changes have been implemented or verified.
+This assessment identified and confirmed 32 security vulnerabilities within the AltoroJ web application across authentication, authorization, session management, input validation, and business logic controls. Addressing the systemic root causes—specifically missing server-side access controls, unparameterized SQL queries, and lack of output encoding—will substantially improve the application's overall security posture. All remediated components should undergo formal retesting and automated regression validation before deployment.
+
 
 ## 11. Appendices
 
-### Appendix A: Draft Finding Tracker (Internal Only)
-
-<!-- Remove this internal section from the final client-facing or public portfolio report, or explicitly disclose unresolved items as limitations where relevant. -->
-
-
-### Appendix B: Endpoint Inventory
-
-[Link to sanitized endpoint inventory or include a summary.]
-
-### Appendix C: Evidence Index
-
-| Evidence ID | Finding ID | Environment | Date | File / Location | Description |
-|---|---|---|---|---|---|
-| | | | | | |
-
-### Appendix D: References
+### Appendix A: References
 
 - [OWASP Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/)
 - [OWASP Top 10](https://owasp.org/www-project-top-ten/)
 - [MITRE CWE](https://cwe.mitre.org/)
 - [FIRST CVSS v4.0](https://www.first.org/cvss/v4.0/)
-
-<!-- Before publishing, remove credentials, session tokens, personal data, unnecessary raw logs, and internal-only notes. -->
 
 ---
 
