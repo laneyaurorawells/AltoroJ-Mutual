@@ -395,6 +395,9 @@ The table below shows the CVSS v4.0 base score ranges used as a reference in thi
 | None | 0.0 |
 | Informational | Not scored |
 
+Note on Severity Overrides: Final severity ratings are anchored to the CVSS v4.0 base score ranges above, but may be elevated based on banking-specific business impact—such as direct unauthorized fund creation (double-spending) or privilege-escalation chains affecting administrative accounts.
+
+
 ## 7. Summary of Findings
 
 ### 7.1 Findings by Severity
@@ -411,14 +414,14 @@ Each ID links to its detailed finding in Section 8. TBD indicates a pending asse
 
 | Finding ID | Vulnerability | Affected Asset | Severity | CVSS | Status |
 |---|---|---|---|---|---|
-| [F-001](#detail-cand-001) | Sensitive State-Changing Operation Accessible via GET Method | A-02 | Medium (Provisional) | TBD | Confirmed |
-| [F-002](#detail-f-001) | Cross-Site Request Forgery (CSRF) in Fund Transfer Function | A-02 | High | TBD | Confirmed |
-| [F-003](#detail-cand-002) | IDOR via Client-Controlled Account Cookie | A-02 | Critical (Provisional) | TBD | Confirmed |
-| [F-004](#detail-f-002) | Information Disclosure via Improper Error Handling | A-02 | Low | TBD | Confirmed |
-| [F-005](#detail-cand-003) | Race Condition in Fund Transfer Leading to Double-Spending | A-02 | Critical | TBD | Confirmed |
-| [F-006](#detail-cand-004) | Potential Session Fixation Due to Missing Session ID Rotation | A-02 | Low/Informational | TBD | Confirmed |
-| [F-007](#detail-f-003) | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | TBD | Confirmed |
-| [F-008](#detail-f-004) | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | TBD | Confirmed |
+| [F-001](#detail-cand-001) | Sensitive State-Changing Operation Accessible via GET Method | A-02 | Medium (Provisional) | 5.3 | Confirmed |
+| [F-002](#detail-f-001) | Cross-Site Request Forgery (CSRF) in Fund Transfer Function | A-02 | High | 7.1 | Confirmed |
+| [F-003](#detail-cand-002) | IDOR via Client-Controlled Account Cookie | A-02 | Critical (Provisional) | 7.1 | Confirmed |
+| [F-004](#detail-f-002) | Information Disclosure via Improper Error Handling | A-02 | Low | 5.3 | Confirmed |
+| [F-005](#detail-cand-003) | Race Condition in Fund Transfer Leading to Double-Spending | A-02 | Critical | 7.1   | Confirmed |
+| [F-006](#detail-cand-004) | Potential Session Fixation Due to Missing Session ID Rotation | A-02 | Low/Informational | 2.3 | Confirmed |
+| [F-007](#detail-f-003) | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | 7.1 | Confirmed |
+| [F-008](#detail-f-004) | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | 2.3 | Confirmed |
 | [F-009](#detail-cand-005) | Improper Monetary Input Validation Allows NaN Transfer Amounts | A-02 | Medium (Preliminary) | TBD | Confirmed |
 | [F-010](#detail-f-005) | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | TBD | Confirmed |
 | [F-011](#detail-f-006) | Missing Rate Limiting on Login Endpoint | A-02 | Medium | TBD | Confirmed |
@@ -639,7 +642,7 @@ integrity of financial transactions.
 
 ### <li>F-004 — Information Disclosure via Improper Error Handling</li>
 
-**Severity:** Low
+**Severity:** Medium
 
 **Affected Endpoint:** `POST /altoromutual/bank/doTransfer`
 
