@@ -423,26 +423,26 @@ Each ID links to its detailed finding in Section 8. TBD indicates a pending asse
 | [F-010](#detail-f-005) | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | TBD | Confirmed |
 | [F-011](#detail-f-006) | Missing Rate Limiting on Login Endpoint | A-02 | Medium | TBD | Confirmed |
 | [F-012](#detail-f-007) | Missing Account Lockout Mechanism | A-02 | Medium | TBD | Confirmed |
-| [F-013](#detail-doc-001) | Reflected Cross-Site Scripting (XSS) in Feedback Submission Function | TBD | Medium (Preliminary) | TBD | Confirmed |
-| [F-014](#detail-doc-002) | Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function | TBD | High (Preliminary) | TBD | Confirmed |
-| [F-015](#detail-doc-003) | SQL Injection in Feedback Submission Function | TBD | High (Preliminary) | TBD | Confirmed |
-| [F-016](#detail-doc-004) | SQL Injection in Credit Card Application Password Verification | TBD | High (Provisional) | TBD | Confirmed |
-| [F-017](#detail-doc-005) | Direct Access to Credit Card Application Success Page Without Password Revalidation | TBD | Low (Provisional) | TBD | Confirmed |
-| [F-018](#detail-doc-006) | Conditional Error-Based SQL Injection in Administrative Account Creation | TBD | High (Confirmed) | TBD | Confirmed |
-| [F-019](#detail-doc-007) | Information Disclosure via Verbose Database Error Messages | TBD | Medium | TBD | Confirmed |
-| [F-020](#detail-doc-008) | Cross-Site Request Forgery (CSRF) in Administrative Account Creation | TBD | High | TBD | Confirmed |
-| [F-021](#detail-doc-009) | Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint | TBD | Critical | TBD | Confirmed |
-| [F-022](#detail-doc-010) | Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation | TBD | Critical (conditional) | TBD | Confirmed |
-| [F-023](#detail-doc-011) | Authenticated Session Remains Valid After Account Password Change | TBD | Medium | TBD | Confirmed |
-| [F-024](#detail-doc-012) | Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password | TBD | High | TBD | Confirmed |
-| [F-025](#detail-doc-013) | SQL Injection in Password-Change Function (Error-Based Blind) | TBD | Critical | TBD | Confirmed |
-| [F-026](#detail-doc-014) | Cross-Site Request Forgery on Password-Change Function | TBD | High | TBD | Confirmed |
-| [F-027](#detail-doc-015) | Password Change Does Not Require the Current Password | TBD | Medium | TBD | Confirmed |
-| [F-028](#detail-doc-016) | Weak Password Policy | TBD | Low | TBD | Confirmed |
-| [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | TBD | High | TBD | Confirmed |
-| [F-030](#detail-doc-018) | SQL Injection in User Creation (addUser, Error-Based Blind) | TBD | Critical | TBD | Confirmed |
-| [F-031](#detail-doc-019) | Broken Access Control in User Creation Function | TBD | Critical | TBD | Confirmed |
-| [F-032](#detail-doc-020) | Cross-Site Request Forgery (CSRF) in User Creation Function | TBD | Critical | TBD | Confirmed |
+| [F-013](#detail-doc-001) | Reflected Cross-Site Scripting (XSS) in Feedback Submission Function | A-02 | Medium (Preliminary) | TBD | Confirmed |
+| [F-014](#detail-doc-002) | Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function | A-02 | High (Preliminary) | TBD | Confirmed |
+| [F-015](#detail-doc-003) | SQL Injection in Feedback Submission Function | A-02 | High (Preliminary) | TBD | Confirmed |
+| [F-016](#detail-doc-004) | SQL Injection in Credit Card Application Password Verification | A-02 | High (Provisional) | TBD | Confirmed |
+| [F-017](#detail-doc-005) | Direct Access to Credit Card Application Success Page Without Password Revalidation | A-02 | Low (Provisional) | TBD | Confirmed |
+| [F-018](#detail-doc-006) | Conditional Error-Based SQL Injection in Administrative Account Creation | A-02 | High (Confirmed) | TBD | Confirmed |
+| [F-019](#detail-doc-007) | Information Disclosure via Verbose Database Error Messages | A-02 | Medium | TBD | Confirmed |
+| [F-020](#detail-doc-008) | Cross-Site Request Forgery (CSRF) in Administrative Account Creation | A-02 | High | TBD | Confirmed |
+| [F-021](#detail-doc-009) | Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint | A-02 | Critical | TBD | Confirmed |
+| [F-022](#detail-doc-010) | Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation | A-02 | Critical (conditional) | TBD | Confirmed |
+| [F-023](#detail-doc-011) | Authenticated Session Remains Valid After Account Password Change | A-02 | Medium | TBD | Confirmed |
+| [F-024](#detail-doc-012) | Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password | A-02 | High | TBD | Confirmed |
+| [F-025](#detail-doc-013) | SQL Injection in Password-Change Function (Error-Based Blind) | A-02 | Critical | TBD | Confirmed |
+| [F-026](#detail-doc-014) | Cross-Site Request Forgery on Password-Change Function | A-02 | High | TBD | Confirmed |
+| [F-027](#detail-doc-015) | Password Change Does Not Require the Current Password | A-02 | Medium | TBD | Confirmed |
+| [F-028](#detail-doc-016) | Weak Password Policy | A-02 | Low | TBD | Confirmed |
+| [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | A-02 | High | TBD | Confirmed |
+| [F-030](#detail-doc-018) | SQL Injection in User Creation (addUser, Error-Based Blind) | A-02 | Critical | TBD | Confirmed |
+| [F-031](#detail-doc-019) | Broken Access Control in User Creation Function | A-02 | Critical | TBD | Confirmed |
+| [F-032](#detail-doc-020) | Cross-Site Request Forgery (CSRF) in User Creation Function | A-02 | Critical | TBD | Confirmed |
 
 ## 8. Detailed Vulnerability Findings
 
