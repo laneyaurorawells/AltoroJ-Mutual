@@ -827,6 +827,7 @@ Manually verify any candidate parameters using Burp Repeater.
 | /altoromutual/doSubscribe | Servlet Source Code Review | No additional hidden parameters identified. The Servlet only reads the txtEmail parameter. |
 | /altoromutual/admin/addAccount | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. |
 | /altoromutual/admin/changePassword | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. |
+| /altoromutual/admin/addUser | JSP, Servlet, and Filter Source Code Review | No additional hidden parameters identified in the reviewed code. |
 
 Do parameter fuzzing using command ffuf, no additional parameter identified
 ```
@@ -921,6 +922,17 @@ Test each parameter under four conditions: present with a valid value (baseline)
 | password2 | 302 admin.jsp  | 302 admin.jsp with application-level error  | 302 admin.jsp with application-level error  | First Value Wins |
 | change    | 302 admin.jsp   |  302 admin.jsp with application-level error  | 302 admin.jsp with application-level error  | First Value Wins |
 
+
+**Endpoint:** POST /altoromutual/admin/addUser
+
+| Parameter | Present (Baseline) | Missing | Empty | Duplicate |
+|---|---|---|---|---|
+| firstname  | 302 admin.jsp  | 302 admin.jsp   | 302 admin.jsp  | First Value Wins |
+| lastname  | 302 admin.jsp  | 302 admin.jsp   | 302 admin.jsp   | First Value Wins |
+| username  | 302 admin.jsp  | 302 admin.jsp with application-level error   | 302 admin.jsp with application-level error  | First Value Wins |
+| password1 | 302 admin.jsp   | 302 admin.jsp with application-level error | 302 admin.jsp with application-level error | First Value Wins |
+| password2 | 302 admin.jsp  | 302 admin.jsp with application-level error  | 302 admin.jsp with application-level error  | First Value Wins |
+| add    | 302 admin.jsp   |  302 admin.jsp   | 302 admin.jsp   | First Value Wins |
 
 <li>Parameter Value & Type Fuzzing</li>
 
@@ -1330,6 +1342,19 @@ Manually verify anomalous behavior and document the results.
 | /altoromutual/admin/changePassword | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
 
 
+| Endpoint | HTTP Method | Status Code | Observation |
+|---|---|---|---|
+| /altoromutual/admin/addUser | POST (Baseline) | 302 | admin.jsp |
+| /altoromutual/admin/addUser | GET | 405 | |
+| /altoromutual/admin/addUser | PUT | 405 | |
+| /altoromutual/admin/addUser | PATCH | 501 | Method [PATCH] is not implemented by this Servlet for this URI |
+| /altoromutual/admin/addUser | DELETE | 405 | |
+| /altoromutual/admin/addUser | HEAD | 405 | |
+| /altoromutual/admin/addUser | OPTIONS | 200 | Returns Allow header: POST, OPTIONS |
+| /altoromutual/admin/addUser | TRACE | 405 | |
+| /altoromutual/admin/addUser | CONNECT | 501 | HTTP Status 501 – Not Implemented |
+| /altoromutual/admin/addUser | INVALID | 501 | Method [INVALID] is not implemented by this Servlet for this URI |
+
 
 #### <li> Data Format Enumeration / Fuzzing</li>
 
@@ -1448,7 +1473,21 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/admin/changePassword | Data Format Fuzzing | Binary Data | 302 | admin.jsp with application-level error |
 
 
+**Endpoint:** POST /altoromutual/admin/addUser
+
+| Endpoint | Testing Category | Test Input | HTTP Status | Application Behavior |
+|---|---|---|---|---|
+| /altoromutual/admin/addUser | Data Format Fuzzing | URL-Encoded Form (Baseline) | 302 | admin.jsp |
+| /altoromutual/admin/addUser | Data Format Fuzzing | JSON | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addUser | Data Format Fuzzing | Multipart Form | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addUser | Data Format Fuzzing | XML (application/xml) | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addUser | Data Format Fuzzing | XML (text/xml) | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addUser | Data Format Fuzzing | Plain Text | 302 | admin.jsp with application-level error |
+| /altoromutual/admin/addUser | Data Format Fuzzing | Binary Data | 302 | admin.jsp with application-level error |
+
+
 </ol >
+
 
 ### Phase 4: Authentication & Authorization
 
@@ -1660,6 +1699,18 @@ The endpoint appears to support only application/x-www-form-urlencoded for POST 
 | /altoromutual/admin/changePassword | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
 
 
+**Endpoint:** POST /altoromutual/admin/addUser
+
+| Endpoint | Test Case | Application Behavior |
+|---|---|---|
+| /altoromutual/admin/addUser | Remove AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/addUser | Remove JSESSIONID Cookie | 302 redirect to login.jsp |
+| /altoromutual/admin/addUser | Empty AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/addUser | Empty JSESSIONID Cookie| 302 redirect to login.jsp |
+| /altoromutual/admin/addUser | Invalid AltoroAccounts Cookie | 302 admin.jsp |
+| /altoromutual/admin/addUser | Invalid JSESSIONID Cookie | 302 redirect to login.jsp |
+
+
 ##### Authorization Enforcement
 
 | Username| Role | Bank Accounts | Available Balances |
@@ -1749,6 +1800,15 @@ access restrictions.
 | Vertical + Horizontal Privilege Escalation | User sspeed → Account jsmith | Denied | Failed |
 | Vertical + Horizontal Privilege Escalation | User jsmith → Account sspeed | Denied | Failed |
 | Vertical Privilege Escalation (targeting admin) | User sspeed → Account admin | Denied |  Failed |
+| Unauthenticated Access | No session → Account admin | Denied | Pass |
+
+<li>POST /altoromutual/admin/addUser</li>
+<b>Privilege Escalation Testing</b>
+
+| Test Case | Testing Action | Expected Result | Actual Result |
+|---|---|---|---|
+| Authorized Access | User Admin -> User tom Granted | Pass |
+| Vertical Privilege Escalation | User sspeed → Account sspeed | Denied | Fail |
 | Unauthenticated Access | No session → Account admin | Denied | Pass |
 
 
@@ -1883,7 +1943,7 @@ sqlmap -r doLogin.txt -p uid,passw --level=1 --risk=1 --batch
 |---|---|---|
 | SQL Injection | Confirmed | See detailed vulnerability findings. |
 | Stored XSS | Confirmed | See detailed vulnerability findings. |
-
+| CSRF | Confirmed | See detailed vulnerability findings. |
 
 **Conclusion:**
 

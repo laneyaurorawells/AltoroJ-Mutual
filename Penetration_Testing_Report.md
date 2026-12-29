@@ -16,7 +16,7 @@
 | Version | Date | Author | Description |
 |---|---|---|---|
 | 0.1 | | | Initial draft |
-| 1.0 | 12/28/2026 | Shan Shan | Final report with 30 findings |
+| 1.0 | 12/28/2026 | Shan Shan | Final report with 32 findings |
 
 ## Table of Contents
 
@@ -36,7 +36,7 @@
 
 ## 1. Executive Summary
 
-The assessment identified **30 confirmed findings** in AltoroJ. The most serious risks involve unauthorized access to customer accounts and administrative functions. The first remediation priority is to ensure that the server verifies who is making each request and what that person is allowed to do.
+The assessment identified **32 confirmed findings** in AltoroJ. The most serious risks involve unauthorized access to customer accounts and administrative functions. The first remediation priority is to ensure that the server verifies who is making each request and what that person is allowed to do.
 
 ### 1.1 Assessment Overview
 
@@ -49,7 +49,7 @@ The public demo became unavailable during early testing. Work continued in the l
 
 The tested controls did not reliably separate customer and administrator privileges or restrict access to individual accounts. In a banking environment, these weaknesses could compromise both customer privacy and the accuracy of financial records.
 
-Of the 30 findings, **7 are Critical, 10 High, 8 Medium and 4 Low**. The remaining finding, F-006, is rated **Low/Informational**. These counts include preliminary ratings and a conditional Critical rating for F-022. Confirmation of a finding does not establish that every potential financial impact occurred.
+Of the 32 findings, **9 are Critical, 10 High, 8 Medium and 4 Low**. The remaining finding, F-006, is rated **Low/Informational**. These counts include preliminary ratings and a conditional Critical rating for F-022. Confirmation of a finding does not establish that every potential financial impact occurred.
 
 ### 1.3 Key Risks
 
@@ -367,11 +367,11 @@ The table below shows the CVSS v4.0 base score ranges used as a reference in thi
 
 ### 7.1 Findings by Severity
 
-All 30 findings in Section 8 are confirmed. The totals include preliminary and provisional ratings. F-006 is counted once under Low/Informational, separately from Low and Informational. The Critical count includes F-022 under the condition stated in its detailed finding.
+All 32 findings in Section 8 are confirmed. The totals include preliminary and provisional ratings. F-006 is counted once under Low/Informational, separately from Low and Informational. The Critical count includes F-022 under the condition stated in its detailed finding.
 
 | Critical | High | Medium | Low | Informational | Low/Informational | Total |
 |---|---|---|---|---|---|---|
-| 7 | 10 | 8 | 4 | 0 | 1 | 30 |
+| 9 | 10 | 8 | 4 | 0 | 1 | 32 |
 
 ### 7.2 Confirmed Findings
 
@@ -409,6 +409,8 @@ Each ID links to its detailed finding in Section 8. TBD indicates a pending asse
 | [F-028](#detail-doc-016) | Weak Password Policy | TBD | Low | TBD | Confirmed |
 | [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | TBD | High | TBD | Confirmed |
 | [F-030](#detail-doc-018) | SQL Injection in User Creation (addUser, Error-Based Blind) | TBD | Critical | TBD | Confirmed |
+| [F-031](#detail-doc-019) | Broken Access Control in User Creation Function | TBD | Critical | TBD | Confirmed |
+| [F-032](#detail-doc-020) | Cross-Site Request Forgery (CSRF) in User Creation Function | TBD | Critical | TBD | Confirmed |
 
 ## 8. Detailed Vulnerability Findings
 
@@ -2983,6 +2985,212 @@ An authenticated user can read and modify arbitrary data in the application data
 
 ---
 
+<a id="detail-doc-019"></a>
+
+### <li>F-031 — Broken Access Control in User Creation Function</li>
+
+**Severity:** Critical (Confirmed)
+
+**Affected Endpoint:** `POST /altoromutual/admin/addUser`
+
+**Affected Parameters:** `firstname`, `lastname`, `username`, `password1`, `password2`
+
+**CWE:** CWE-862 (Missing Authorization) / CWE-285 (Improper Authorization) / CWE-16 (Configuration)
+
+**OWASP WSTG Reference:** WSTG-ATHZ-02 (Testing for Bypassing Authorization Schema), WSTG-ATHZ-03 (Testing for Privilege Escalation)
+
+**OWASP Top 10:** A01:2021 — Broken Access Control
+
+**Prerequisite:** A valid, authenticated session belonging to any user account, regardless of assigned role.
+
+**Status:** Broken Access Control confirmed through dynamic testing, deployment-descriptor (`web.xml`) review, and source code review of the persistence logic (`DBUtil.addUser()`).
+
+#### Description
+
+The administrative user-provisioning endpoint `/altoromutual/admin/addUser` performs no effective server-side authorization check to verify that the requesting session belongs to a user with administrative privileges.
+
+The "ADMINISTRATION → Edit Users → Add New User" functionality is only exposed in the application's navigation UI to users logged in with an administrative role. However, this restriction exists only at the presentation layer. Dynamic testing confirmed that the underlying endpoint accepts and fully processes requests from any authenticated session, regardless of the account's assigned role, allowing a standard, non-administrative user to provision entirely new user accounts.
+
+Root cause analysis of `web.xml` confirmed that this is the result of a filter configuration defect rather than a complete absence of access control logic — the application appears to have been designed with a dedicated role-enforcement filter, but that filter is never actually invoked due to a URL-pattern typo (see Source Code Analysis).
+
+This finding shares the same systemic root cause as the previously documented Broken Access Control finding affecting `POST /altoromutual/admin/addAccount` — both endpoints are mapped to the same `AdminServlet` and are covered by the same misconfigured filter chain — but constitutes an independent finding because its impact (unauthorized account creation) is materially different from, and arguably more severe than, unauthorized modification of an existing account's data.
+
+#### Source Code Analysis
+
+**1. Misconfigured Filter Mapping — `web.xml`**
+
+Review of the application's deployment descriptor (`web.xml`) identified the root cause of the missing authorization enforcement on all `/admin/*` endpoints, including `addUser`.
+
+Two filters are defined:
+
+```xml
+<filter>
+  <filter-name>AuthFilter</filter-name>
+  <filter-class>com.ibm.security.appscan.altoromutual.filter.AuthFilter</filter-class>
+</filter>
+<filter>
+  <filter-name>AdminFilter</filter-name>
+  <filter-class>com.ibm.security.appscan.altoromutual.filter.AdminFilter</filter-class>
+</filter>
+```
+
+Their URL-pattern mappings, however, are defined as follows:
+
+```xml
+<filter-mapping>
+  <filter-name>AuthFilter</filter-name>
+  <url-pattern>/admin/*</url-pattern>
+  ...
+</filter-mapping>
+<filter-mapping>
+  <filter-name>AdminFilter</filter-name>
+  <url-pattern>/adimn/*</url-pattern>
+  ...
+</filter-mapping>
+```
+
+The `AdminFilter` — the filter whose name indicates it is responsible for enforcing administrator-only access — is mapped to the URL pattern `/adimn/*`, a misspelling of `/admin/*`. Because servlet container filter mappings are matched by exact literal string comparison, `/adimn/*` never matches any real request path in the application (all administrative endpoints, including `addUser`, are correctly routed under `/admin/*`). Consequently, `AdminFilter` is never invoked for any request, regardless of the requesting user's role.
+
+The only filter actually applied to `/admin/*` (and therefore to `addUser`) is `AuthFilter`, which is also applied identically to `/bank/*` and `/account.jsp`. This shared scope strongly indicates that `AuthFilter` enforces only **authentication** (i.e., "is there a valid session?"), not **authorization** (i.e., "does this session have the `admin` role?") — consistent with the observed behavior that unauthenticated requests are rejected, while any authenticated session, regardless of role, is accepted.
+
+This single-character typo (`adimn` vs. `admin`) is sufficient to fully disable the application's intended role-based access control for the entire administrative module, and independently explains the Broken Access Control findings observed on both `addUser` and `addAccount`.
+
+
+#### Evidence / Proof of Concept
+
+Testing was performed using a valid, authenticated session belonging to a standard, non-administrative user account.
+
+**HTTP Request**
+
+```http
+POST /altoromutual/admin/addUser HTTP/1.1
+Host: 127.0.0.1:8082
+User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:162.0) Gecko/20100101 Firefox/162.0
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+Accept-Language: en-US,en;q=0.9
+Accept-Encoding: gzip, deflate, br
+Origin: http://127.0.0.1:8082
+Connection: keep-alive
+Referer: http://127.0.0.1:8082/altoromutual/admin/admin.jsp
+Cookie: JSESSIONID=<NON_ADMIN_SESSION_TOKEN>; AltoroAccounts=<...>
+Upgrade-Insecure-Requests: 1
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 83
+
+firstname=A1&lastname=B1&username=tomcat31&password1=123&password2=123&add=Add+User
+```
+
+**Result**
+
+The request succeeded. A new user account (`tomcat31`) was created in the application with a `ROLE` of `user` (per confirmed server-side logic), with no access-denied response, redirect-to-login, or any other indication that the request was rejected based on the requesting session's role — consistent with the confirmed absence of effective `AdminFilter` enforcement identified in the Source Code Analysis above.
+
+**The Broken Access Control vulnerability was confirmed through dynamic request replay using a non-administrative session, with the root cause independently confirmed through review of the application's `web.xml` filter configuration and `DBUtil.addUser()` source code.**
+
+#### Impact
+
+- Any authenticated user, regardless of assigned role, can create new, fully functional user accounts within the application, bypassing any intended administrative approval or governance process for user provisioning.
+- This enables an attacker who has compromised or obtained access to **any** low-privileged account to establish a **persistent backdoor account** of their own choosing. This backdoor remains valid and usable even if the originally compromised credentials are later discovered, rotated, or revoked, providing durable unauthorized access independent of the initial point of compromise.
+- Unauthorized account creation undermines auditability and incident response: illegitimately created accounts may not be distinguishable from legitimate ones without reviewing account-creation records, complicating detection and remediation following a compromise.
+- Combined with the related CSRF finding on this application, an attacker could potentially forge a cross-site request to silently create a backdoor account on behalf of any logged-in user who visits an attacker-controlled page, without that user's knowledge (not independently verified for this specific endpoint).
+
+
+#### Remediation
+
+**Required Fix**
+
+- Correct the URL-pattern typo in `web.xml`, changing `/adimn/*` to `/admin/*` in the `AdminFilter` mapping, so that the intended role-based authorization check is actually invoked for all administrative endpoints.
+- After correcting the mapping, verify that `AdminFilter`'s internal logic correctly enforces an `admin`-role check (rather than merely duplicating `AuthFilter`'s authentication-only check) before considering this finding fully remediated.
+- Apply this fix consistently to `addUser`, `addAccount`, `changePassword`, and any other function routed through `AdminServlet` under `/admin/*`.
+
+**Recommended Security Improvements**
+
+- Add a configuration-level regression test (or a deployment-time validation check) that confirms every `filter-mapping` URL pattern in `web.xml` is syntactically valid and actually matches at least one real `servlet-mapping` in the same file, to catch this class of typo-driven misconfiguration before deployment.
+- Return an explicit `403 Forbidden` response for unauthorized access attempts, and log such attempts for security monitoring and incident detection.
+- Implement an audit trail for account creation (who created each account, when, and from which session) to support detection of unauthorized provisioning even where the underlying authorization flaw has not yet been remediated.
+
+**Regression Testing**
+
+- Add automated authorization regression tests confirming that `addUser`, `addAccount`, `changePassword`, and other `/admin/*` endpoints reject requests from sessions without the `admin` role.
+- Verify that newly created accounts are always assigned the intended default role, regardless of request parameters supplied.
+- Verify that UI-level hiding of administrative menu items is not relied upon as the sole access control mechanism during future development.
+- Add a build/deployment-time check that fails the build if any `filter-mapping` URL pattern does not correspond to an actual, reachable application path.
+
+---
+
+<a id="detail-doc-020"></a>
+
+### <li>F-032 — Cross-Site Request Forgery (CSRF) in User Creation Function</li>
+
+**Severity:** Critical
+
+**Affected Endpoint:** `POST /altoromutual/admin/addUser`
+
+**Affected Parameters:** `firstname`, `lastname`, `username`, `password1`, `password2`
+
+**CWE:** CWE-352 (Cross-Site Request Forgery)
+
+**OWASP WSTG Reference:** WSTG-SESS-05 (Testing for Cross Site Request Forgery)
+
+**OWASP Top 10:** A01:2021 — Broken Access Control
+
+**Status:** Confirmed through dynamic testing using a Burp Suite Professional-generated CSRF proof-of-concept.
+
+#### Description
+
+The user-provisioning endpoint `/altoromutual/admin/addUser` is vulnerable to Cross-Site Request Forgery. As with the related finding on `/altoromutual/admin/addAccount`, the form submits a standard `POST` request authenticated solely via the `JSESSIONID` session cookie, with no anti-CSRF token, no `SameSite` cookie attribute, and no `Origin`/`Referer` validation.
+
+This finding compounds the severity of the previously confirmed Broken Access Control vulnerability on this same endpoint (root-caused to a `web.xml` filter-mapping typo that disables the intended `AdminFilter` role check). Because that flaw means `addUser` processes requests from **any** authenticated session regardless of role, this CSRF vulnerability is not limited to forging requests from an administrator's session — a forged request succeeds identically whether the unwitting victim is an administrator or any standard, logged-in user. Every authenticated user of the application is therefore a viable target for this attack.
+
+#### Evidence / Proof of Concept
+
+The following CSRF proof-of-concept HTML, generated via Burp Suite Professional's "Generate CSRF PoC" feature from the captured `addUser` request, was hosted and opened in the same browser session as an authenticated, non-administrative user:
+
+```html
+<html>
+  <!-- CSRF PoC - generated by Burp Suite Professional -->
+  <body>
+    <form action="http://127.0.0.1:8082/altoromutual/admin/addUser" method="POST">
+      <input type="hidden" name="firstname" value="A1" />
+      <input type="hidden" name="lastname" value="B1" />
+      <input type="hidden" name="username" value="tomcat32" />
+      <input type="hidden" name="password1" value="123" />
+      <input type="hidden" name="password2" value="123" />
+      <input type="hidden" name="add" value="Add&#32;User" />
+      <input type="submit" value="Submit request" />
+    </form>
+    <script>
+      document.forms[0].submit();
+    </script>
+  </body>
+</html>
+```
+
+**Result:** Upon loading this page, the form auto-submitted via the embedded script with no further user interaction. The browser automatically attached the active `JSESSIONID` session cookie to the cross-origin request, and the server processed it as a legitimate action. A new user account (`tomcat32`) was successfully created — confirmed by subsequently reviewing the application's user list.
+
+This confirms that:
+
+- The endpoint performs no validation of a CSRF token.
+- The `JSESSIONID` cookie is sent automatically on cross-origin requests, consistent with the absence of a `SameSite` attribute confirmed in the related `addAccount` CSRF finding.
+- The endpoint performs no validation of the `Origin` or `Referer` headers.
+- No re-authentication or confirmation step is required before this privileged action executes.
+
+#### Impact
+
+- An attacker who can induce **any** logged-in user — not only an administrator — to visit an attacker-controlled page can silently provision a new, fully functional backdoor account in the application, without that user's knowledge or any visible page transition.
+- Combined with the confirmed Broken Access Control finding, this means the practical attack surface for planting a persistent backdoor account spans the entire user base of the application, not merely compromised or tricked administrator sessions.
+- Because the new account's `ROLE` is hardcoded to `'user'` server-side (confirmed via source code review of `DBUtil.addUser()`), this specific CSRF chain does not allow direct creation of a new administrator account — the resulting backdoor account is limited to standard-user privileges, which can then independently be leveraged against other vulnerable `/admin/*` endpoints due to the same underlying Broken Access Control flaw.
+- This finding further demonstrates that the lack of CSRF protection is not isolated to a single administrative function but is systemic across the `AdminServlet`-handled endpoints (`addAccount`, `addUser`), indicating the same remediation must be applied uniformly rather than patched endpoint-by-endpoint.
+
+#### Remediation
+
+- Implement anti-CSRF tokens (synchronizer token pattern) on the `addUser` form and validate the token server-side on every request, consistently with the remediation recommended for `addAccount`.
+- Set the `SameSite` attribute on the `JSESSIONID` session cookie to `Strict` or `Lax` (currently absent) — a single fix at the cookie-issuance layer remediates this vector across all affected endpoints simultaneously.
+- Validate the `Origin` and/or `Referer` header server-side as a defense-in-depth measure for all state-changing `/admin/*` requests.
+- Apply CSRF protections centrally (e.g., via the same servlet filter recommended for fixing the `web.xml` authorization defect) rather than on a per-endpoint basis, given that this same gap has now been confirmed on two independent administrative functions.
+- Remediating the underlying Broken Access Control defect (correcting the `AdminFilter` mapping in `web.xml`) does not independently fix this CSRF vulnerability — both must be addressed, as an attacker with CSRF capability could otherwise still forge requests from an **administrator's** session even after authorization is correctly enforced.
+
+---
+
 </ol>
 
 ## 9. Remediation Roadmap
@@ -2991,7 +3199,7 @@ Section 8 lists recommendations for individual findings. This report does not as
 
 ## 10. Conclusion
 
-This report documents 30 findings within the scope described in Section 3. Some severity ratings remain provisional, and the remediation schedule is still open. The report does not establish whether the recommended changes have been implemented or verified.
+This report documents 32 findings within the scope described in Section 3. Some severity ratings remain provisional, and the remediation schedule is still open. The report does not establish whether the recommended changes have been implemented or verified.
 
 ## 11. Appendices
 
