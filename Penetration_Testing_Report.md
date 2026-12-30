@@ -15,7 +15,6 @@
 
 | Version | Date | Author | Description |
 |---|---|---|---|
-| 0.1 | | | Initial draft |
 | 1.0 | 12/28/2026 | Shan Shan | Final report with 32 findings |
 
 ## Table of Contents
@@ -49,7 +48,7 @@ The public demo became unavailable during early testing. Work continued in the l
 
 The tested controls did not reliably separate customer and administrator privileges or restrict access to individual accounts. In a banking environment, these weaknesses could compromise both customer privacy and the accuracy of financial records.
 
-Of the 32 findings, **9 are Critical, 10 High, 8 Medium and 4 Low**. The remaining finding, F-006, is rated **Low/Informational**. These counts include preliminary ratings and a conditional Critical rating for F-022. Confirmation of a finding does not establish that every potential financial impact occurred.
+Of the 32 findings, **7 are Critical, 10 High, 11 Medium and 3 Low**. The remaining finding, F-006, is rated **Low/Informational**. These counts include preliminary and provisional ratings. Confirmation of a finding does not establish that every potential financial impact occurred.
 
 ### 1.3 Key Risks
 
@@ -300,7 +299,7 @@ Detailed test cases, HTTP requests and responses, and supporting evidence are ma
 | Infrastructure | Host and Service Fingerprinting | Remote | Tested | Phase 1 |
 | Infrastructure | Virtual Host Enumeration | Remote | Tested - No Finding Observed | Phase 1 |
 | WAF | WAF Detection | Remote | No WAF Detected | Phase 1 |
-| HTTPS | TLS Certificate Validation | Remote | Finding Confirmed | TBD |
+| HTTPS | TLS Certificate Validation | Remote | Finding Confirmed | Out of Scope |
 | Application | Application Mapping | Remote | Completed | Phase 2 |
 | Application | Directory and Endpoint Enumeration | Remote / Local | In Progress | Phase 3 |
 | Session Management | Session Token Structure and Randomness | Local | Tested - No Finding Observed | Phase 4 |
@@ -309,7 +308,7 @@ Detailed test cases, HTTP requests and responses, and supporting evidence are ma
 | Session Management | Session Token Exposure | Local | Tested - No Finding Observed | Phase 4 |
 | Session Management | Idle Session Timeout | Local | Tested - No Finding Observed | Phase 4 |
 | Session Management | Absolute Session Timeout | Local | Not Tested | |
-| Session Management | Logout Invalidation | Local | Finding Confirmed | TBD |
+| Session Management | Logout Invalidation | Local | Finding Confirmed | Out of Scope |
 | Session Management | Concurrent Sessions | Local | Partially Tested | Phase 4 |
 | Session Management | Session Invalidation after Password Change | Local | Not Tested | |
 | Session Management | Session Puzzling | Local | Not Tested | |
@@ -402,47 +401,47 @@ The table below shows the CVSS v4.0 base score ranges used as a reference in thi
 
 ### 7.1 Findings by Severity
 
-All 32 findings in Section 8 are confirmed. The totals include preliminary and provisional ratings. F-006 is counted once under Low/Informational, separately from Low and Informational. The Critical count includes F-022 under the condition stated in its detailed finding.
+All 32 findings in Section 8 are confirmed. The totals include preliminary and provisional ratings. F-006 is counted once under Low/Informational, separately from Low and Informational. F-022 is counted as Medium. Its detailed assessment discusses the additional impact of combining it with another finding.
 
 | Critical | High | Medium | Low | Informational | Low/Informational | Total |
 |---|---|---|---|---|---|---|
-| 9 | 10 | 8 | 4 | 0 | 1 | 32 |
+| 7 | 10 | 11 | 3 | 0 | 1 | 32 |
 
 ### 7.2 Confirmed Findings
 
-Each ID links to its detailed finding in Section 8. TBD indicates a pending asset assignment or CVSS score.
+Each ID links to its detailed finding in Section 8. All 32 findings have CVSS v4.0 base scores. Section 7.1 counts findings by reported severity, which may differ from the base score range as explained in Section 6.
 
-| Finding ID | Vulnerability | Affected Asset | Severity | CVSS | Status |
+| Finding ID | Vulnerability | Affected Asset | Severity | CVSS v4.0 Base Score | Status |
 |---|---|---|---|---|---|
-| [F-001](#detail-cand-001) | Sensitive State-Changing Operation Accessible via GET Method | A-02 | Medium (Provisional) | 5.3 | Confirmed |
+| [F-001](#detail-cand-001) | Sensitive State-Changing Operation Accessible via GET Method | A-02 | Medium | 5.3 | Confirmed |
 | [F-002](#detail-f-001) | Cross-Site Request Forgery (CSRF) in Fund Transfer Function | A-02 | High | 7.1 | Confirmed |
-| [F-003](#detail-cand-002) | IDOR via Client-Controlled Account Cookie | A-02 | Critical (Provisional) | 7.1 | Confirmed |
+| [F-003](#detail-cand-002) | IDOR via Client-Controlled Account Cookie | A-02 | Critical | 7.1 | Confirmed |
 | [F-004](#detail-f-002) | Information Disclosure via Improper Error Handling | A-02 | Medium | 5.3 | Confirmed |
-| [F-005](#detail-cand-003) | Race Condition in Fund Transfer Leading to Double-Spending | A-02 | Critical | 7.1   | Confirmed |
+| [F-005](#detail-cand-003) | Race Condition in Fund Transfer Leading to Double-Spending | A-02 | Critical | 7.1 | Confirmed |
 | [F-006](#detail-cand-004) | Potential Session Fixation Due to Missing Session ID Rotation | A-02 | Low/Informational | 2.3 | Confirmed |
 | [F-007](#detail-f-003) | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | 7.1 | Confirmed |
-| [F-008](#detail-f-004) | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | 2.3 | Confirmed |
-| [F-009](#detail-cand-005) | Improper Monetary Input Validation Allows NaN Transfer Amounts | A-02 | Medium (Preliminary) | 5.3 | Confirmed |
+| [F-008](#detail-f-004) | Exposure of Unmasked Credit Card Numbers | A-02 | Low | 2.3 | Confirmed |
+| [F-009](#detail-cand-005) | Improper Monetary Input Validation Allows NaN Transfer Amounts | A-02 | Medium | 5.3 | Confirmed |
 | [F-010](#detail-f-005) | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | 9.3 | Confirmed |
 | [F-011](#detail-f-006) | Missing Rate Limiting on Login Endpoint | A-02 | Medium | 6.3 | Confirmed |
 | [F-012](#detail-f-007) | Missing Account Lockout Mechanism | A-02 | Medium | 6.3 | Confirmed |
-| [F-013](#detail-doc-001) | Reflected Cross-Site Scripting (XSS) in Feedback Submission Function | A-02 | Medium (Preliminary) | 6.4 | Confirmed |
-| [F-014](#detail-doc-002) | Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function | A-02 |  Medium | 6.4 | Confirmed |
+| [F-013](#detail-doc-001) | Reflected Cross-Site Scripting (XSS) in Feedback Submission Function | A-02 | Medium | 6.4 | Confirmed |
+| [F-014](#detail-doc-002) | Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function | A-02 | Medium | 6.4 | Confirmed |
 | [F-015](#detail-doc-003) | SQL Injection in Feedback Submission Function | A-02 | Critical | 9.1 | Confirmed |
-| [F-016](#detail-doc-004) | SQL Injection in Credit Card Application Password Verification | A-02 | High (Provisional) | 8.6 | Confirmed |
+| [F-016](#detail-doc-004) | SQL Injection in Credit Card Application Password Verification | A-02 | High | 8.6 | Confirmed |
 | [F-017](#detail-doc-005) | Direct Access to Credit Card Application Success Page Without Password Revalidation | A-02 | Medium | 5.3 | Confirmed |
-| [F-018](#detail-doc-006) | Conditional Error-Based SQL Injection in Administrative Account Creation | A-02 | High (Confirmed) | 8.5 | Confirmed |
+| [F-018](#detail-doc-006) | Conditional Error-Based SQL Injection in Administrative Account Creation | A-02 | High | 8.5 | Confirmed |
 | [F-019](#detail-doc-007) | Information Disclosure via Verbose Database Error Messages | A-02 | Medium | 5.1 | Confirmed |
 | [F-020](#detail-doc-008) | Cross-Site Request Forgery (CSRF) in Administrative Account Creation | A-02 | High | 7.1 | Confirmed |
 | [F-021](#detail-doc-009) | Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint | A-02 | High | 7.1 | Confirmed |
-| [F-022](#detail-doc-010) | Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation | A-02 | Medium | 6 | Confirmed |
+| [F-022](#detail-doc-010) | Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation | A-02 | Medium | 6.0 | Confirmed |
 | [F-023](#detail-doc-011) | Authenticated Session Remains Valid After Account Password Change | A-02 | Low | 2.3 | Confirmed |
 | [F-024](#detail-doc-012) | Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password | A-02 | High | 8.6 | Confirmed |
 | [F-025](#detail-doc-013) | SQL Injection in Password-Change Function (Error-Based Blind) | A-02 | Critical | 8.6 | Confirmed |
 | [F-026](#detail-doc-014) | Cross-Site Request Forgery on Password-Change Function | A-02 | High | 7.1 | Confirmed |
 | [F-027](#detail-doc-015) | Password Change Does Not Require the Current Password | A-02 | Medium | 5.3 | Confirmed |
 | [F-028](#detail-doc-016) | Weak Password Policy | A-02 | Low | 2.3 | Confirmed |
-| [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | A-02 | High | 6.3 | Confirmed |
+| [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | A-02 | High | 6.4 | Confirmed |
 | [F-030](#detail-doc-018) | SQL Injection in User Creation (addUser, Error-Based Blind) | A-02 | Critical | 8.5 | Confirmed |
 | [F-031](#detail-doc-019) | Broken Access Control in User Creation Function | A-02 | Critical | 7.1 | Confirmed |
 | [F-032](#detail-doc-020) | Cross-Site Request Forgery (CSRF) in User Creation Function | A-02 | High | 7.1 | Confirmed |
@@ -457,7 +456,7 @@ Each heading uses the identifier from Section 7.
 
 ### <li>F-001 — Sensitive State-Changing Operation Accessible via GET Method</li>
 
-**Severity:** Medium (Provisional)
+**Severity:** Medium 
 
 **Affected Endpoint:** `GET /altoromutual/bank/doTransfer`
 
@@ -570,7 +569,7 @@ An attacker can force an authenticated victim to unknowingly transfer funds betw
 
 ### <li>F-003 — IDOR via Client-Controlled Account Cookie</li>
 
-**Severity:** Critical (Provisional)
+**Severity:** Critical 
 
 **Affected Endpoint:** `POST /altoromutual/bank/doTransfer`
 
@@ -859,7 +858,7 @@ The vulnerability requires only a valid authenticated session and knowledge of a
 
 ### <li>F-008 — Exposure of Unmasked Credit Card Numbers</li>
 
-**Severity:** Low (Preliminary)
+**Severity:** Low 
 
 **Affected Endpoint:** GET /altoromutual/bank/showAccount
 
@@ -888,7 +887,7 @@ account selection.
 
 ### <li>F-009 — Improper Monetary Input Validation Allows NaN Transfer Amounts</li>
 
-**Severity:** Medium (Preliminary)
+**Severity:** Medium
 
 **Affected Endpoint:** POST /altoromutual/bank/doTransfer
 
@@ -1258,7 +1257,7 @@ The likelihood of successful account compromise depends on password strength and
 
 ### <li>F-013 — Reflected Cross-Site Scripting (XSS) in Feedback Submission Function</li>
 
-**Severity:** Medium (Preliminary)
+**Severity:** Medium 
 
 **Affected Endpoint:** `POST /altoromutual/sendFeedback`
 
@@ -1879,7 +1878,7 @@ Unauthorized data extraction, arbitrary database modification, and broader datab
 
 ### <li>F-016 — SQL Injection in Credit Card Application Password Verification</li>
 
-**Severity:** High (Provisional)
+**Severity:** High 
 
 **Affected Endpoint:** `POST /altoromutual/bank/ccApply`
 
@@ -2060,7 +2059,7 @@ Actual credit card application creation or issuance was not demonstrated. The ap
 
 ### <li>F-018 — Conditional Error-Based SQL Injection in Administrative Account Creation</li>
 
-**Severity:** High (Confirmed)
+**Severity:** High 
 
 **Affected Endpoint:** `POST /altoromutual/admin/addAccount`
 
@@ -3020,7 +3019,7 @@ An authenticated user can read and modify arbitrary data in the application data
 
 ### <li>F-031 — Broken Access Control in User Creation Function</li>
 
-**Severity:** Critical (Confirmed)
+**Severity:** Critical 
 
 **Affected Endpoint:** `POST /altoromutual/admin/addUser`
 
@@ -3226,19 +3225,19 @@ This confirms that:
 
 ## 9. Remediation Roadmap
 
-To systematically reduce risk across the application, remediation efforts should follow a phased, risk-driven schedule:
+The schedule groups related fixes across severity levels. Section 7.2 lists the severity of each finding.
 
-- **Phase 1 — Immediate Containment (0–7 Days | Critical Findings):**
+- **Phase 1 — Immediate Containment (0–7 Days):**
   - Fix the URL-pattern typo (`/adimn/*` to `/admin/*`) in `web.xml` and enforce centralized, role-based access control across all `/admin/*` endpoints (F-021, F-031).
   - Replace dynamic SQL string concatenation with parameterized `PreparedStatement` queries in authentication, transfer, and administrative modules (F-010, F-025, F-030).
   - Enforce server-side account ownership validation on transfers and implement database-level locking (`SELECT ... FOR UPDATE`) to prevent double-spending race conditions (F-003, F-005).
 
-- **Phase 2 — High-Priority Fixes (8–30 Days | High Findings):**
+- **Phase 2 — High-Priority Fixes (8–30 Days):**
   - Implement per-session anti-CSRF tokens, `SameSite=Strict/Lax` session cookies, and `Origin`/`Referer` validation across all state-changing endpoints (F-002, F-020, F-026, F-032).
   - Apply context-aware HTML output encoding (e.g., OWASP Java Encoder) across all JSP views to eliminate stored and reflected XSS vectors (F-014, F-022, F-029).
   - Enforce object-level authorization checks on `showAccount` and `changePassword` endpoints, and remediate remaining SQL injection points (F-007, F-015, F-016, F-018, F-024).
 
-- **Phase 3 — Defense-in-Depth & Hardening (31–60 Days | Medium & Low Findings):**
+- **Phase 3 — Defense-in-Depth & Hardening (31–60 Days):**
   - Implement login rate limiting, account lockout mechanisms, strong password policies, and session invalidation upon password changes or logout (F-006, F-011, F-012, F-023, F-027, F-028).
   - Suppress verbose stack traces and database error messages in HTTP responses, mask credit card numbers, and enforce strict numeric input validation using `BigDecimal` (F-001, F-004, F-008, F-009, F-013, F-017, F-019).
   - Integrate automated security regression tests into the CI/CD pipeline to verify all patches prior to closure.
