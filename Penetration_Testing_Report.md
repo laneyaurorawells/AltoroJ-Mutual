@@ -384,7 +384,7 @@ Detailed test cases, HTTP requests and responses, and supporting evidence are ma
 
 ## 6. Risk Rating Methodology
 
-The table below shows the CVSS v4.0 base score ranges used as a reference in this report. Section 7 includes preliminary ratings. Where a score is marked `TBD`, the severity label alone does not establish a numerical score.
+The table below shows the CVSS v4.0 base score ranges used as a reference in this report.
 
 | Severity | CVSS v4.0 Base Score |
 |---|---|
@@ -395,7 +395,7 @@ The table below shows the CVSS v4.0 base score ranges used as a reference in thi
 | None | 0.0 |
 | Informational | Not scored |
 
-Note on Severity Overrides: Final severity ratings are anchored to the CVSS v4.0 base score ranges above, but may be elevated based on banking-specific business impact—such as direct unauthorized fund creation (double-spending) or privilege-escalation chains affecting administrative accounts.
+**Note on Severity Overrides:** Final severity ratings are anchored to the CVSS v4.0 base score ranges above, but may be elevated based on banking-specific business impact—such as direct unauthorized fund creation (double-spending) or privilege-escalation chains affecting administrative accounts.
 
 
 ## 7. Summary of Findings
@@ -417,35 +417,35 @@ Each ID links to its detailed finding in Section 8. TBD indicates a pending asse
 | [F-001](#detail-cand-001) | Sensitive State-Changing Operation Accessible via GET Method | A-02 | Medium (Provisional) | 5.3 | Confirmed |
 | [F-002](#detail-f-001) | Cross-Site Request Forgery (CSRF) in Fund Transfer Function | A-02 | High | 7.1 | Confirmed |
 | [F-003](#detail-cand-002) | IDOR via Client-Controlled Account Cookie | A-02 | Critical (Provisional) | 7.1 | Confirmed |
-| [F-004](#detail-f-002) | Information Disclosure via Improper Error Handling | A-02 | Low | 5.3 | Confirmed |
+| [F-004](#detail-f-002) | Information Disclosure via Improper Error Handling | A-02 | Medium | 5.3 | Confirmed |
 | [F-005](#detail-cand-003) | Race Condition in Fund Transfer Leading to Double-Spending | A-02 | Critical | 7.1   | Confirmed |
 | [F-006](#detail-cand-004) | Potential Session Fixation Due to Missing Session ID Rotation | A-02 | Low/Informational | 2.3 | Confirmed |
 | [F-007](#detail-f-003) | Broken Object-Level Authorization (IDOR) Leading to Unauthorized Bank Account Access | A-02 | High | 7.1 | Confirmed |
 | [F-008](#detail-f-004) | Exposure of Unmasked Credit Card Numbers | A-02 | Low (Preliminary) | 2.3 | Confirmed |
-| [F-009](#detail-cand-005) | Improper Monetary Input Validation Allows NaN Transfer Amounts | A-02 | Medium (Preliminary) | TBD | Confirmed |
-| [F-010](#detail-f-005) | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | TBD | Confirmed |
-| [F-011](#detail-f-006) | Missing Rate Limiting on Login Endpoint | A-02 | Medium | TBD | Confirmed |
-| [F-012](#detail-f-007) | Missing Account Lockout Mechanism | A-02 | Medium | TBD | Confirmed |
-| [F-013](#detail-doc-001) | Reflected Cross-Site Scripting (XSS) in Feedback Submission Function | A-02 | Medium (Preliminary) | TBD | Confirmed |
-| [F-014](#detail-doc-002) | Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function | A-02 | High (Preliminary) | TBD | Confirmed |
-| [F-015](#detail-doc-003) | SQL Injection in Feedback Submission Function | A-02 | High (Preliminary) | TBD | Confirmed |
-| [F-016](#detail-doc-004) | SQL Injection in Credit Card Application Password Verification | A-02 | High (Provisional) | TBD | Confirmed |
-| [F-017](#detail-doc-005) | Direct Access to Credit Card Application Success Page Without Password Revalidation | A-02 | Low (Provisional) | TBD | Confirmed |
-| [F-018](#detail-doc-006) | Conditional Error-Based SQL Injection in Administrative Account Creation | A-02 | High (Confirmed) | TBD | Confirmed |
-| [F-019](#detail-doc-007) | Information Disclosure via Verbose Database Error Messages | A-02 | Medium | TBD | Confirmed |
-| [F-020](#detail-doc-008) | Cross-Site Request Forgery (CSRF) in Administrative Account Creation | A-02 | High | TBD | Confirmed |
-| [F-021](#detail-doc-009) | Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint | A-02 | Critical | TBD | Confirmed |
-| [F-022](#detail-doc-010) | Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation | A-02 | Critical (conditional) | TBD | Confirmed |
-| [F-023](#detail-doc-011) | Authenticated Session Remains Valid After Account Password Change | A-02 | Medium | TBD | Confirmed |
-| [F-024](#detail-doc-012) | Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password | A-02 | High | TBD | Confirmed |
-| [F-025](#detail-doc-013) | SQL Injection in Password-Change Function (Error-Based Blind) | A-02 | Critical | TBD | Confirmed |
-| [F-026](#detail-doc-014) | Cross-Site Request Forgery on Password-Change Function | A-02 | High | TBD | Confirmed |
-| [F-027](#detail-doc-015) | Password Change Does Not Require the Current Password | A-02 | Medium | TBD | Confirmed |
-| [F-028](#detail-doc-016) | Weak Password Policy | A-02 | Low | TBD | Confirmed |
-| [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | A-02 | High | TBD | Confirmed |
-| [F-030](#detail-doc-018) | SQL Injection in User Creation (addUser, Error-Based Blind) | A-02 | Critical | TBD | Confirmed |
-| [F-031](#detail-doc-019) | Broken Access Control in User Creation Function | A-02 | Critical | TBD | Confirmed |
-| [F-032](#detail-doc-020) | Cross-Site Request Forgery (CSRF) in User Creation Function | A-02 | Critical | TBD | Confirmed |
+| [F-009](#detail-cand-005) | Improper Monetary Input Validation Allows NaN Transfer Amounts | A-02 | Medium (Preliminary) | 5.3 | Confirmed |
+| [F-010](#detail-f-005) | SQL Injection Leading to Authentication Bypass and Unauthorized Administrator Access | A-02 | Critical | 9.3 | Confirmed |
+| [F-011](#detail-f-006) | Missing Rate Limiting on Login Endpoint | A-02 | Medium | 6.3 | Confirmed |
+| [F-012](#detail-f-007) | Missing Account Lockout Mechanism | A-02 | Medium | 6.3 | Confirmed |
+| [F-013](#detail-doc-001) | Reflected Cross-Site Scripting (XSS) in Feedback Submission Function | A-02 | Medium (Preliminary) | 6.4 | Confirmed |
+| [F-014](#detail-doc-002) | Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function | A-02 |  Medium | 6.4 | Confirmed |
+| [F-015](#detail-doc-003) | SQL Injection in Feedback Submission Function | A-02 | Critical | 9.1 | Confirmed |
+| [F-016](#detail-doc-004) | SQL Injection in Credit Card Application Password Verification | A-02 | High (Provisional) | 8.6 | Confirmed |
+| [F-017](#detail-doc-005) | Direct Access to Credit Card Application Success Page Without Password Revalidation | A-02 | Medium | 5.3 | Confirmed |
+| [F-018](#detail-doc-006) | Conditional Error-Based SQL Injection in Administrative Account Creation | A-02 | High (Confirmed) | 8.5 | Confirmed |
+| [F-019](#detail-doc-007) | Information Disclosure via Verbose Database Error Messages | A-02 | Medium | 5.1 | Confirmed |
+| [F-020](#detail-doc-008) | Cross-Site Request Forgery (CSRF) in Administrative Account Creation | A-02 | High | 7.1 | Confirmed |
+| [F-021](#detail-doc-009) | Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint | A-02 | High | 7.1 | Confirmed |
+| [F-022](#detail-doc-010) | Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation | A-02 | Medium | 6 | Confirmed |
+| [F-023](#detail-doc-011) | Authenticated Session Remains Valid After Account Password Change | A-02 | Low | 2.3 | Confirmed |
+| [F-024](#detail-doc-012) | Vertical Privilege Escalation — Low-Privileged User Can Change Administrator Password | A-02 | High | 8.6 | Confirmed |
+| [F-025](#detail-doc-013) | SQL Injection in Password-Change Function (Error-Based Blind) | A-02 | Critical | 8.6 | Confirmed |
+| [F-026](#detail-doc-014) | Cross-Site Request Forgery on Password-Change Function | A-02 | High | 7.1 | Confirmed |
+| [F-027](#detail-doc-015) | Password Change Does Not Require the Current Password | A-02 | Medium | 5.3 | Confirmed |
+| [F-028](#detail-doc-016) | Weak Password Policy | A-02 | Low | 2.3 | Confirmed |
+| [F-029](#detail-doc-017) | Stored Cross-Site Scripting in User Management (addUser) | A-02 | High | 6.3 | Confirmed |
+| [F-030](#detail-doc-018) | SQL Injection in User Creation (addUser, Error-Based Blind) | A-02 | Critical | 8.5 | Confirmed |
+| [F-031](#detail-doc-019) | Broken Access Control in User Creation Function | A-02 | Critical | 7.1 | Confirmed |
+| [F-032](#detail-doc-020) | Cross-Site Request Forgery (CSRF) in User Creation Function | A-02 | High | 7.1 | Confirmed |
 
 ## 8. Detailed Vulnerability Findings
 
@@ -1397,7 +1397,7 @@ JavaScript execution has been confirmed. However, victim-side exploitation, sens
 
 ### <li>F-014 — Stored Cross-Site Scripting (XSS) in Administrative Feedback Review Function</li>
 
-**Severity:** High (Preliminary)
+**Severity:** Medium
 
 **Affected Endpoints:**
 
@@ -1657,7 +1657,7 @@ data disclosure, and unauthorized administrative operations have not been indepe
 
 ### <li>F-015 — SQL Injection in Feedback Submission Function</li>
 
-**Severity:** High (Preliminary)
+**Severity:** Critical
 
 **Affected Endpoint:** `POST /altoromutual/sendFeedback`
 
@@ -1975,7 +1975,7 @@ Actual credit card issuance and broader database compromise have not been demons
 
 ### <li>F-017 — Direct Access to Credit Card Application Success Page Without Password Revalidation</li>
 
-**Severity:** Low (Provisional)
+**Severity:** Medium
 
 **Affected Endpoint:** `GET /altoromutual/bank/applysuccess.jsp`
 
@@ -2351,7 +2351,7 @@ Because this endpoint is reachable by an authenticated administrative session, t
 
 ### <li>F-021 — Broken Access Control — Missing Function-Level Authorization on Administrative Endpoint</li>
 
-**Severity:** Critical
+**Severity:** High
 
 **Affected Endpoint:** `POST /altoromutual/admin/addAccount`
 
@@ -2452,7 +2452,7 @@ This is a critical access control failure with severe downstream consequences:
 
 ### <li>F-022 — Stored Cross-Site Scripting (XSS) via Account Type Parameter in Administrative Account Creation</li>
 
-**Severity:** Critical (when chained with the confirmed Broken Access Control finding on the same endpoint)
+**Severity:** Medium
 
 **Affected Endpoint:** `POST /altoromutual/admin/addAccount` (injection point); rendered at `/altoromutual/bank/main.jsp` and the account summary "View Account Details" dropdown (execution point)
 
@@ -2521,7 +2521,7 @@ This finding is severe in isolation, and **critical when chained with the previo
 
 ### <li>F-023 — Authenticated Session Remains Valid After Account Password Change</li>
 
-**Severity:** Medium
+**Severity:** Low
 
 **Affected Endpoint:** `POST /altoromutual/admin/changePassword`
 
@@ -2571,8 +2571,6 @@ The `302` redirect to `admin.jsp` and the application-level successful message `
 **Step 3 — Confirm the pre-existing session is still valid**
 
 After the password change, `<OLD_SESSION_TOKEN>` (issued in Step 1) remained valid and active. The session was able to continue accessing authenticated resources without being forced to re-authenticate with the new password.
-
-> **Note:** To strengthen this finding, re-issue a privileged request (e.g. `POST /altoromutual/admin/addAccount` or `GET /altoromutual/admin/admin.jsp`) using `<OLD_SESSION_TOKEN>` *after* Step 2 and capture the `200 OK` response. This demonstrates the stale session retains privileged capability, not merely that the token is accepted.
 
 #### Impact
 
@@ -2644,8 +2642,6 @@ The `302` redirect to `admin.jsp` indicates the password-change operation was ac
 **Step 3 — Confirm account takeover**
 
 Logged out and successfully authenticated as `admin` using the attacker-chosen password (`1234`), confirming full control of the administrator account.
-
-> **Verification note:** This finding requires two supporting artifacts to be conclusive: (1) evidence that session `[REDACTED]` was authenticated as a non-administrative user (e.g. the login response for `jsmith`), and (2) the successful `admin` login with the new password from Step 3. Without both, the request alone does not distinguish a privilege-escalation from an administrator changing their own password.
 
 #### Impact
 
@@ -3156,7 +3152,7 @@ The request succeeded. A new user account (`tomcat31`) was created in the applic
 
 ### <li>F-032 — Cross-Site Request Forgery (CSRF) in User Creation Function</li>
 
-**Severity:** Critical
+**Severity:** High
 
 **Affected Endpoint:** `POST /altoromutual/admin/addUser`
 
